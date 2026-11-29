@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-La vista de cámara requiere HTTPS (o localhost) y permisos del navegador. La imagen inicial es una demostración, no una señal en vivo. La conexión y transmisión hacia Atelier todavía no están implementadas. La orientación cambia la vista previa; el zoom depende de las capacidades del dispositivo.
+La vista de cámara requiere HTTPS (o localhost) y permisos del navegador. La imagen inicial es una representación de la identidad de Atelier, no una señal en vivo. La conexión y transmisión hacia Atelier todavía no están implementadas. La orientación cambia la vista previa; el zoom depende de las capacidades del dispositivo.
 
 ## Instalar como aplicación web
 

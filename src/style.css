@@ -5,3 +5,14 @@
 /* Atelier identity */
 .brandmark{background:none;border-radius:0;width:35px;height:35px}.brandmark img{width:33px;height:28px}.footer-mark img{width:17px;height:14px;display:block}
 .primary-brand{display:block;width:174px;height:auto;max-height:55px;object-fit:contain}
+/* Full-window fallback also works in browsers without the Fullscreen API, such as iOS Safari. */
+.viewfinder.expanded,.viewfinder:fullscreen{position:fixed;inset:0;z-index:1000;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;aspect-ratio:auto;margin:0;border-radius:0;background:#080b09}
+.viewfinder.expanded .camera-image,.viewfinder:fullscreen .camera-image{background-size:cover;background-position:center}
+.viewfinder.expanded video,.viewfinder:fullscreen video{object-fit:cover}
+.viewfinder.expanded .view-top,.viewfinder:fullscreen .view-top{top:max(20px,env(safe-area-inset-top));left:max(20px,env(safe-area-inset-left));right:max(20px,env(safe-area-inset-right))}
+.viewfinder.expanded .view-bottom,.viewfinder:fullscreen .view-bottom{bottom:max(20px,env(safe-area-inset-bottom));left:max(20px,env(safe-area-inset-left));right:max(20px,env(safe-area-inset-right))}
+.viewfinder.expanded .view-side,.viewfinder:fullscreen .view-side{right:max(18px,env(safe-area-inset-right))}
+.exit-fullscreen{min-height:44px;padding:0 15px;display:inline-flex;align-items:center;gap:7px;background:rgba(15,20,16,.9);border:1px solid rgba(255,255,255,.55);border-radius:6px;color:white;font-size:13px;font-weight:700;position:relative;z-index:6}
+.view-top-actions{display:flex;align-items:center;gap:12px}.view-meta{background:rgba(16,22,17,.72);border:1px solid #ffffff2c;border-radius:4px;padding:8px 9px;white-space:nowrap}.view-meta span{font-size:9px;letter-spacing:.3px}@media(max-width:380px){.view-top-actions{gap:5px}.view-meta{gap:6px;padding:8px 5px}.view-meta span{font-size:8px}.exit-fullscreen{padding:0 9px}}
+/* Brand illustration behind the camera preview when no camera is active. */
+.viewfinder .camera-image,.viewfinder.expanded .camera-image,.viewfinder:fullscreen .camera-image,.portrait .camera-image{background-color:#222326;background-size:contain;background-repeat:no-repeat;background-position:center}
