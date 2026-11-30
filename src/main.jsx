@@ -16,8 +16,8 @@ function App(){
  useEffect(()=>{if(frontOn&&frontVideo.current)frontVideo.current.srcObject=frontStream.current},[frontOn]);
  // Cada vez que cambia la cámara o el micrófono, el enlace reemplaza las pistas
  // y pide renegociación solo si hace falta (alta, baja o cambio de dispositivo).
- useEffect(()=>{atelier.current?.setStream(stream.current)},[cameraOn,audioRevision,micOn]);
  const [audioRevision,setAudioRevision]=useState(0);
+ useEffect(()=>{atelier.current?.setStream(stream.current)},[cameraOn,audioRevision,micOn]);
  const [audioDevices,setAudioDevices]=useState([]), [audioId,setAudioId]=useState(''), [audioBusy,setAudioBusy]=useState(false);
  const [level,setLevel]=useState(0), [meterStatus,setMeterStatus]=useState('inactivo'), [wakeEnabled,setWakeEnabled]=useState(false), [wakeStatus,setWakeStatus]=useState('inactivo'), [cameraCaps,setCameraCaps]=useState({});
  const [cameraInfo,setCameraInfo]=useState(null), [zoomCaps,setZoomCaps]=useState(null), [torchAvailable,setTorchAvailable]=useState(false), [torchOn,setTorchOn]=useState(false);
