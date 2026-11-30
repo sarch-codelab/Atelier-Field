@@ -13,7 +13,7 @@
 ---
 
 <div align="center">
-  <img src="public/atelier-architecture.png" alt="Composición de arquitectura geométrica de Atelier" width="720" />
+  <a href="https://atelier-graphics.vercel.app/"><img src="docs/images/atelier-graphics-home.png" alt="Página principal de Atelier Graphics" width="900" /></a>
 </div>
 
 ## De la calle al estudio
