@@ -2,7 +2,7 @@
   "name": "Atelier Field",
   "short_name": "Atelier Field",
   "description": "Tu estudio de bolsillo para capturar y preparar tu señal para Atelier.",
-  "start_url": "/",
+  "start_url": "/field",
   "scope": "/",
   "display": "standalone",
   "background_color": "#202124",
