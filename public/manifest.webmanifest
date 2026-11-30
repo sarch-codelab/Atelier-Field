@@ -1,6 +1,6 @@
 {
-  "name": "Atelier Phone",
-  "short_name": "Atelier Phone",
+  "name": "Atelier Field",
+  "short_name": "Atelier Field",
   "description": "Tu estudio de bolsillo para capturar y preparar tu señal para Atelier.",
   "start_url": "/",
   "scope": "/",
