@@ -1,3 +1,6 @@
 {
-  "rewrites": [{ "source": "/field", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/field", "destination": "/index.html" },
+    { "source": "/auth", "destination": "/index.html" }
+  ]
 }

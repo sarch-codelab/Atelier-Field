@@ -111,7 +111,10 @@ src/
 ├── atelier.js     Cliente de señalización, WebRTC y estadísticas
 ├── style.css      Estilos de Field
 ├── Landing.jsx    Portada del ecosistema Atelier Graphics
-└── landing.css    Estilos de la portada
+├── landing.css    Estilos de la portada
+├── Auth.jsx       Vista previa del acceso con InfiniHon
+├── FieldTour.jsx  Recorrido guiado opcional de Field
+└── NotFound.jsx   Vista de página no encontrada
 public/            Marca, imágenes, iconos y manifiesto web
 vercel.json        Reglas de rutas para Vercel
 ```
@@ -120,7 +123,7 @@ El identificador técnico histórico `atelier-phone` puede aparecer en el códig
 
 ## Cuenta InfiniHon
 
-Se está explorando un inicio de sesión compartido para Atelier mediante una cuenta InfiniHon. **Aún no está integrado ni es requisito para usar Field.** La conexión automática entre Studio y Field asociada a una cuenta también está en diseño; el flujo actual sigue utilizando vinculación por QR o código.
+Se está explorando un inicio de sesión compartido para Atelier mediante una cuenta InfiniHon. **Aún no está integrado ni es requisito para usar Field.** La ruta `/auth` es una vista previa: todavía no crea cuentas ni inicia sesión. La conexión automática entre Studio y Field asociada a una cuenta también está en diseño; el flujo actual sigue utilizando vinculación por QR o código.
 
 ## Parte de Atelier Graphics
 
