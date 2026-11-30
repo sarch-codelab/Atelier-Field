@@ -4,6 +4,7 @@ import { Aperture, ArrowLeftRight, ArrowUpRight, Asterisk, Camera, Check, Chevro
 import './style.css';
 import { createAtelierLink, parsePairingHash } from './atelier.js';
 import Landing from './Landing.jsx';
+import Studio from './Studio.jsx';
 import Auth from './Auth.jsx';
 import NotFound from './NotFound.jsx';
 import FieldTour, { rememberTour, shouldShowTour } from './FieldTour.jsx';
@@ -99,4 +100,4 @@ if (isField) {
  document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href', '/field-icon-180.png');
 }
 const isAuth = currentPath === '/auth';
-createRoot(document.getElementById('root')).render(isField ? <App/> : isAuth ? <Auth/> : currentPath === '/' ? <Landing/> : <NotFound/>);
+createRoot(document.getElementById('root')).render(isField ? <App/> : isAuth ? <Auth/> : currentPath === '/studio' ? <Studio/> : currentPath === '/' ? <Landing/> : <NotFound/>);
