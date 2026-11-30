@@ -24,3 +24,20 @@
 .audio-meter{margin-top:16px}.audio-meter>div:first-child{display:flex;justify-content:space-between;color:#94a390;font-size:9px;font-weight:700;letter-spacing:1px;margin-bottom:7px}.meter-track{height:6px;background:#111712;border-radius:8px;overflow:hidden}.meter-track span{display:block;height:100%;background:linear-gradient(90deg,#bde77c 0%,#bde77c 70%,#e1c476 85%,#df7567 100%);transition:width .08s linear}.audio-meter small{display:block;color:#899688;font-size:10px;line-height:1.5;margin-top:6px}.wake-setting{margin-top:9px}.on-air-audio{position:absolute;z-index:4;left:20px;bottom:58px;display:flex;align-items:center;gap:7px;background:#151b18bb;padding:7px 9px;border:1px solid #ffffff30;border-radius:5px;font-size:9px;font-weight:700;letter-spacing:.6px}.on-air-audio .meter-track{width:72px}.manual-control{margin-top:15px}.manual-control label{margin:0 0 8px}.manual-control input{width:100%;accent-color:#c9f47d}.manual-control button{color:#c9f47d;background:none;border:0;padding:5px 0;font-size:11px}.modal{max-height:calc(100dvh - 40px);overflow-y:auto}@media(max-width:520px){.on-air-audio{left:12px;bottom:58px}}
 .front-preview{position:absolute;z-index:5;top:65px;left:20px;width:clamp(105px,20%,210px);aspect-ratio:4/3;background:#111;border:1px solid #ffffff75;border-radius:6px;overflow:hidden;box-shadow:0 3px 15px #0008}.front-preview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.front-preview span{position:absolute;bottom:5px;left:5px;padding:4px 6px;background:#101610b8;border-radius:3px;font-size:8px;font-weight:700;letter-spacing:.7px}.viewfinder.expanded .front-preview,.viewfinder:fullscreen .front-preview{top:calc(max(20px,env(safe-area-inset-top)) + 52px);left:max(20px,env(safe-area-inset-left))}@media(max-width:520px){.front-preview{top:62px;left:12px;width:30%}}
 .fullscreen-error{position:absolute;z-index:8;left:50%;bottom:max(100px,calc(env(safe-area-inset-bottom) + 80px));transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:max-content;max-width:85%;padding:12px;background:#273125f2;border:1px solid #83977a;border-radius:6px;color:#fff;font-size:12px;line-height:1.4}.fullscreen-error button{background:none;border:0;color:white;display:grid;place-items:center}
+
+/* Atelier: estado del enlace en vivo (datos reales del WebSocket + WebRTC) */
+.atelier-state{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.12em;color:#8d9490;text-transform:uppercase}
+.atelier-state>span{width:8px;height:8px;border-radius:50%;background:#555;box-shadow:0 0 0 3px rgba(255,255,255,.04)}
+.atelier-state.conectado,.atelier-state.esperando{color:#9be29b}
+.atelier-state.conectado>span,.atelier-state.esperando>span{background:#53d769}
+.atelier-state.conectando,.atelier-state.reconectando{color:#ffd27a}
+.atelier-state.conectando>span,.atelier-state.reconectando>span{background:#ffb02e}
+.atelier-state.on-air{color:#ff6b6b}
+.atelier-state.on-air>span{background:#ff3b3b;animation:atelier-pulse 1.4s infinite}
+@keyframes atelier-pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,59,59,.6)}50%{box-shadow:0 0 0 8px rgba(255,59,59,0)}}
+.atelier-live{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.atelier-live-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.08em;color:#8d9490}
+.atelier-live-row strong{color:#eef1ef;font-size:12px;letter-spacing:.04em}
+.connect.disconnect{background:#2a1414;color:#ff9b9b;border:1px solid #5c2626}
+.modal-tip.error{color:#ff9b9b}
+.modal-button.secondary{background:transparent;border:1px solid #3a3f3d;color:#c9cfcb;margin-top:8px}
