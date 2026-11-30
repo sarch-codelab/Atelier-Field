@@ -93,6 +93,10 @@ function App(){
 }
 const currentPath = location.pathname.replace(/\/$/, '') || '/';
 const isField = currentPath === '/field' || (currentPath === '/' && !!parsePairingHash(location.href));
-if (isField) document.title = 'Atelier Field';
+if (isField) {
+ document.title = 'Atelier Field';
+ document.querySelector('link[rel="icon"]')?.setAttribute('href', '/field-icon-192.png');
+ document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href', '/field-icon-180.png');
+}
 const isAuth = currentPath === '/auth';
 createRoot(document.getElementById('root')).render(isField ? <App/> : isAuth ? <Auth/> : currentPath === '/' ? <Landing/> : <NotFound/>);
