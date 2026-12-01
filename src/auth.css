@@ -20,3 +20,8 @@
 .auth-session div{border:1px solid #3b4938;border-radius:5px;padding:11px 12px;min-width:0}
 .auth-session span{display:block;font-size:8px;letter-spacing:1.3px;color:#98a893;margin-bottom:5px}
 .auth-session strong{display:block;font-size:12px;color:#dfe9d8;overflow:hidden;text-overflow:ellipsis}
+
+/* Marca de InfiniHon junto al texto del botón: se pinta con el color del
+   texto (mask), así el trazo blanco del logo se lee sobre el botón claro. */
+.auth-login-label{display:flex;align-items:center;gap:10px;min-width:0}
+.auth-infinihon-mark{flex:none;display:block;width:13px;height:26px;background:currentColor;-webkit-mask:url('/infinihon-mark.png') center center/contain no-repeat;mask:url('/infinihon-mark.png') center center/contain no-repeat}

@@ -165,7 +165,10 @@ export default function Auth() {
                       }
                     }}
                   >
-                    {infinihonBusy ? 'Redirigiendo a InfiniHon…' : 'Continuar con InfiniHon'}
+                    <span className="auth-login-label">
+                      <span className="auth-infinihon-mark" aria-hidden="true" />
+                      {infinihonBusy ? 'Redirigiendo a InfiniHon…' : 'Continuar con InfiniHon'}
+                    </span>
                     <ArrowRight size={18} />
                   </button>
                 )}
