@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, AudioLines, Clapperboard, Layers3, MonitorPlay, Radio, Smartphone, Timer } from 'lucide-react';
 import './studio.css';
+import { applySeo } from './seo.js';
 
 const features = [
   { icon: Layers3, number: '01', title: 'Realización en vivo', text: 'Organiza escenas y fuentes, prepara la siguiente toma en previsualización y llévala a programa con transiciones.' },
@@ -11,7 +12,12 @@ const features = [
 
 export default function Studio() {
   useEffect(() => {
-    document.title = 'Atelier Studio — producción en vivo';
+    applySeo({
+      title: 'Atelier Studio — producción en vivo | Atelier Graphics',
+      description:
+        'Atelier Studio es la aplicación de escritorio para producción en vivo: escenas y fuentes, mezcla de audio, continuidad y una cámara más desde el teléfono con Atelier Field.',
+      path: '/studio',
+    });
     document.querySelector('link[rel="icon"]')?.setAttribute('href', '/atelier-studio-icon.png');
   }, []);
   return <div className="studio-page">

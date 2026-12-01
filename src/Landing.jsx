@@ -1,9 +1,17 @@
 import React, { useEffect } from 'react';
 import { ArrowDown, ArrowRight, ArrowUpRight, Camera, Clapperboard, Signal } from 'lucide-react';
 import './landing.css';
+import { applySeo } from './seo.js';
 
 export default function Landing() {
-  useEffect(() => { document.title = 'Atelier Graphics — herramientas para contar historias'; }, []);
+  useEffect(() => {
+    applySeo({
+      title: 'Atelier Graphics — herramientas para contar historias en vivo',
+      description:
+        'Atelier Studio organiza la producción en la computadora y Atelier Field lleva la cámara del teléfono al estudio. Herramientas para equipos de noticias que cuentan lo que sucede desde el estudio y desde la calle.',
+      path: '/',
+    });
+  }, []);
   return <div className="landing">
     <header className="landing-nav"><a className="landing-logo" href="/" aria-label="Atelier Graphics, inicio"><img src="/atelier-primary.png" alt="Atelier"/><span>GRAPHICS</span></a><nav aria-label="Navegación principal"><a href="#ecosistema">Ecosistema</a><a href="#flujo">Cómo funciona</a><a href="/dashboard">Panel</a><a href="/auth">Cuenta</a></nav><a className="nav-cta" href="/field">Abrir Field <ArrowUpRight size={15}/></a></header>
     <main className="landing-main">

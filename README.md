@@ -131,6 +131,26 @@ La dirección del servicio se configura con `VITE_ATELIER_API` al compilar (o qu
 
 `/dashboard` muestra el estado real del estudio con la cuenta iniciada: si el Studio está en línea, la sala, cuántos teléfonos están vinculados y la señal `wss://`. Todo sale de `GET /api/studio` (la misma consulta que usa Field), se refresca cada 25 segundos y al volver a la pestaña. Sin sesión, la página invita a entrar; si el servicio no responde, lo dice en vez de mostrar datos de ejemplo.
 
+## Salir al público (buscadores)
+
+El sitio se publica en **https://atelier-graphics.vercel.app** desde la rama `main` de este repositorio. Lo que ya está preparado:
+
+- `index.html` trae título, descripción, canónica, Open Graph, Twitter Card, `theme-color` y datos estructurados (`Organization`, `WebSite`, `SoftwareApplication`).
+- `public/robots.txt` permite todo el sitio y deja fuera las rutas privadas: `/auth`, `/auth/callback`, `/dashboard` y `/field`.
+- `public/sitemap.xml` lista solo las páginas públicas: `/` y `/studio`.
+- `src/seo.js` ajusta título, descripción, canónica y `robots` al navegar, y marca `noindex` en cuenta, panel, Field y 404.
+- `public/og-image.jpg` (1200×630) es la imagen de las previsualizaciones al compartir el enlace.
+
+Pasos que dependen de la cuenta de Google (no se pueden automatizar desde el repositorio):
+
+1. Entrar a [Google Search Console](https://search.google.com/search-console) y agregar la propiedad `atelier-graphics.vercel.app` (o el dominio propio si se configura).
+2. Verificarla por DNS (registro TXT) o subiendo el archivo HTML que entrega Search Console a `public/`.
+3. Enviar `https://atelier-graphics.vercel.app/sitemap.xml` desde el panel de Sitemaps.
+4. Pedir la indexación de `/` y `/studio` con «Inspeccionar URL» → «Solicitar indexación».
+5. Repetir el envío en [Bing Webmaster Tools](https://www.bing.com/webmasters) si interesa Bing y DuckDuckGo.
+
+Si el sitio cambia de dominio, hay que actualizar las cuatro referencias: `canonical` y `og:url` en `index.html`, `Sitemap:` en `robots.txt`, los `loc` de `sitemap.xml` y `SITE_URL` en `src/seo.js`.
+
 ## Parte de Atelier Graphics
 
 - **Atelier Studio:** producción y recepción desde la computadora. [Repositorio](https://github.com/sarch-codelab/Atelier)

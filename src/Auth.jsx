@@ -4,6 +4,7 @@ import './auth.css';
 import { apiBase, clearAccount, login as accountLogin, readAccount } from './account.js';
 import { clearInfiniHonSession, readInfiniHonSession, startInfiniHonLogin } from './infinihon.js';
 import useRedirectGuard from './useRedirectGuard.js';
+import { applySeo } from './seo.js';
 
 /**
  * Una sola cuenta para Atelier Studio y Atelier Field.
@@ -36,7 +37,12 @@ export default function Auth() {
   const infinihonRedirect = useRedirectGuard(releaseInfiniHon);
 
   useEffect(() => {
-    document.title = 'Tu cuenta — Atelier Graphics';
+    applySeo({
+      title: 'Tu cuenta — Atelier Graphics',
+      description: 'Entrá a tu cuenta de Atelier Graphics con InfiniHon o con tu correo, y conectá Field con Studio.',
+      path: '/auth',
+      noindex: true,
+    });
     const queryError = new URLSearchParams(location.search).get('error');
     if (queryError) setError(queryError);
   }, []);
