@@ -1,18 +1,19 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, LogOut, UserRound, Wifi } from 'lucide-react';
-import { apiBase, cleanApiUrl, clearAccount, login as accountLogin } from './account.js';
+import { LogOut, UserRound, Wifi } from 'lucide-react';
+import { apiBase, clearAccount, login as accountLogin } from './account.js';
 
 /**
  * Bloque de cuenta dentro del modal de conexión.
  *
  * Si ya hay sesión, muestra con qué cuenta se va a conectar y un botón para
- * entrar al estudio. Si no, permite iniciar sesión sin salir de Field. Crear
- * una cuenta se hace en `/auth`, que es la misma cuenta para Studio.
+ * entrar al estudio. Si no, permite iniciar sesión sin salir de Field.
+ *
+ * La dirección del servicio ya no se pide acá: viene de `VITE_ATELIER_API` en
+ * el build o de la última usada en el dispositivo (`apiBase()`).
  */
 export default function AccountConnect({ account, busy, onLogin, onConnect }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [apiUrl, setApiUrl] = useState(account?.apiUrl || apiBase());
   const [working, setWorking] = useState(false);
   const [problem, setProblem] = useState('');
 
@@ -20,13 +21,7 @@ export default function AccountConnect({ account, busy, onLogin, onConnect }) {
     setWorking(true);
     setProblem('');
     try {
-      // No se guarda la dirección hasta que el servicio la acepte: un error de
-      // tipeo no queda pegado en el teléfono.
-      if (!cleanApiUrl(apiUrl)) {
-        setProblem('Escribí la dirección del servicio (https://…).');
-        return;
-      }
-      const result = await accountLogin({ email, password, apiUrl });
+      const result = await accountLogin({ email, password, apiUrl: account?.apiUrl || apiBase() });
       if (!result.ok) {
         setProblem(result.error || 'No se pudo iniciar sesión.');
         return;
@@ -75,16 +70,6 @@ export default function AccountConnect({ account, busy, onLogin, onConnect }) {
       <p className="account-note">
         <UserRound size={14} /> Iniciá sesión con la cuenta que usás en Atelier Studio.
       </p>
-      <label>Servicio de Atelier</label>
-      <input
-        value={apiUrl}
-        onChange={(e) => setApiUrl(e.target.value)}
-        placeholder="https://relay.midominio.com"
-        autoCapitalize="none"
-        autoCorrect="off"
-        spellCheck={false}
-        inputMode="url"
-      />
       <label>Correo</label>
       <input
         type="email"
@@ -110,9 +95,6 @@ export default function AccountConnect({ account, busy, onLogin, onConnect }) {
       <button className="modal-button" onClick={submit} disabled={working || busy} type="button">
         {working ? 'Entrando…' : 'Iniciar sesión'}
       </button>
-      <a className="account-create" href="/auth">
-        Crear una cuenta Atelier <ArrowUpRight size={13} />
-      </a>
     </div>
   );
 }
