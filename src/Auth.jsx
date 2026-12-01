@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, LockKeyhole, Sparkles } from 'lucide-react';
 import './auth.css';
 import { apiBase, clearAccount, login as accountLogin, readAccount, register as accountRegister } from './account.js';
+import { clearInfiniHonSession, readInfiniHonSession, startInfiniHonLogin } from './infinihon.js';
 
 /**
  * Una sola cuenta para Atelier Studio y Atelier Field.
@@ -22,9 +23,13 @@ export default function Auth() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [session, setSession] = useState(() => readAccount());
+  const [infinihonSession, setInfinihonSession] = useState(() => readInfiniHonSession());
+  const [infinihonBusy, setInfiniHonBusy] = useState(false);
 
   useEffect(() => {
     document.title = 'Tu cuenta — Atelier Graphics';
+    const queryError = new URLSearchParams(location.search).get('error');
+    if (queryError) setError(queryError);
   }, []);
 
   const submit = async (event) => {
@@ -119,6 +124,12 @@ export default function Auth() {
                     <span>ESTUDIO</span>
                     <strong>{session.account.id}</strong>
                   </div>
+                  {infinihonSession && (
+                    <div>
+                      <span>INFINIHON</span>
+                      <strong>{infinihonSession.profile.email}</strong>
+                    </div>
+                  )}
                 </div>
                 <a className="auth-login active" href="/field">
                   Abrir Atelier Field <ArrowRight size={18} />
@@ -134,6 +145,19 @@ export default function Auth() {
                 >
                   Usar otra cuenta
                 </button>
+                {infinihonSession && (
+                  <button
+                    className="auth-switch"
+                    type="button"
+                    style={{ marginLeft: 16 }}
+                    onClick={() => {
+                      clearInfiniHonSession();
+                      setInfinihonSession(null);
+                    }}
+                  >
+                    Desconectar InfiniHon
+                  </button>
+                )}
               </>
             ) : (
               <>
@@ -144,6 +168,46 @@ export default function Auth() {
                 </h2>
                 <p className="auth-intro">
                   Creá tu cuenta o entrá en la que ya usás en Studio. No necesitás instalar nada más.
+                </p>
+                {infinihonSession ? (
+                  <div className="auth-session" style={{ marginBottom: 16 }}>
+                    <div>
+                      <span>INFINIHON</span>
+                      <strong>{infinihonSession.profile.email}</strong>
+                    </div>
+                    <button
+                      className="auth-switch"
+                      type="button"
+                      style={{ marginTop: 6 }}
+                      onClick={() => {
+                        clearInfiniHonSession();
+                        setInfinihonSession(null);
+                      }}
+                    >
+                      Desconectar InfiniHon
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="auth-login active"
+                    disabled={infinihonBusy}
+                    onClick={async () => {
+                      setError('');
+                      setInfiniHonBusy(true);
+                      const result = await startInfiniHonLogin({ returnTo: '/auth' });
+                      if (!result.ok) {
+                        setInfiniHonBusy(false);
+                        setError(result.error);
+                      }
+                    }}
+                  >
+                    {infinihonBusy ? 'Redirigiendo a InfiniHon…' : 'Continuar con InfiniHon'}
+                    <ArrowRight size={18} />
+                  </button>
+                )}
+                <p className="auth-note" style={{ textAlign: 'center', margin: '14px 0 18px' }}>
+                  o continúa con tu correo
                 </p>
                 <div className="auth-mode" role="tablist" aria-label="Acceso o registro">
                   <button

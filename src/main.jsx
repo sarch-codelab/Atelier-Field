@@ -6,6 +6,7 @@ import { createAtelierLink, parsePairingHash } from './atelier.js';
 import Landing from './Landing.jsx';
 import Studio from './Studio.jsx';
 import Auth from './Auth.jsx';
+import AuthCallback from './AuthCallback.jsx';
 import NotFound from './NotFound.jsx';
 import FieldTour, { rememberTour, shouldShowTour } from './FieldTour.jsx';
 import AccountConnect from './AccountConnect.jsx';
@@ -117,5 +118,13 @@ if (isField) {
  document.querySelector('link[rel="icon"]')?.setAttribute('href', '/field-icon-192.png');
  document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href', '/field-icon-180.png');
 }
+const isAuthCallback = currentPath === '/auth/callback';
 const isAuth = currentPath === '/auth';
-createRoot(document.getElementById('root')).render(isField ? <App/> : isAuth ? <Auth/> : currentPath === '/studio' ? <Studio/> : currentPath === '/' ? <Landing/> : <NotFound/>);
+createRoot(document.getElementById('root')).render(
+  isField ? <App/>
+    : isAuthCallback ? <AuthCallback/>
+    : isAuth ? <Auth/>
+    : currentPath === '/studio' ? <Studio/>
+    : currentPath === '/' ? <Landing/>
+    : <NotFound/>
+);
