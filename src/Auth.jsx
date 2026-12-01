@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, LockKeyhole, Sparkles } from 'lucide-react';
 import './auth.css';
 import { apiBase, clearAccount, login as accountLogin, readAccount } from './account.js';
@@ -23,9 +23,16 @@ export default function Auth() {
   const [session, setSession] = useState(() => readAccount());
   const [infinihonSession, setInfinihonSession] = useState(() => readInfiniHonSession());
   const [infinihonBusy, setInfiniHonBusy] = useState(false);
+  const [infinihonNotice, setInfiniHonNotice] = useState('');
   // Si el acceso con InfiniHon se cancela (o la navegación no llega a ocurrir),
-  // el botón se libera solo: nunca queda "Redirigiendo…" para siempre.
-  const releaseInfiniHon = useCallback(() => setInfiniHonBusy(false), []);
+  // el botón se libera solo y se avisa: nunca queda "Redirigiendo…" para siempre.
+  const infinihonPending = useRef(false);
+  const releaseInfiniHon = useCallback(() => {
+    setInfiniHonBusy(false);
+    if (!infinihonPending.current) return;
+    infinihonPending.current = false;
+    setInfiniHonNotice('No se completó el acceso con InfiniHon. Podés intentarlo de nuevo.');
+  }, []);
   const infinihonRedirect = useRedirectGuard(releaseInfiniHon);
 
   useEffect(() => {
@@ -157,10 +164,13 @@ export default function Auth() {
                     disabled={infinihonBusy}
                     onClick={async () => {
                       setError('');
+                      setInfiniHonNotice('');
+                      infinihonPending.current = true;
                       setInfiniHonBusy(true);
                       infinihonRedirect.arm();
                       const result = await startInfiniHonLogin({ returnTo: '/auth' });
                       if (!result.ok) {
+                        infinihonPending.current = false;
                         infinihonRedirect.cancel();
                         setInfiniHonBusy(false);
                         setError(result.error);
@@ -173,6 +183,11 @@ export default function Auth() {
                     </span>
                     <ArrowRight size={18} />
                   </button>
+                )}
+                {infinihonNotice && !infinihonBusy && (
+                  <p className="auth-infinihon-notice" role="status">
+                    {infinihonNotice}
+                  </p>
                 )}
                 <p className="auth-note auth-note-center">
                   o entrá con tu correo
