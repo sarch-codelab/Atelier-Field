@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, LockKeyhole, Sparkles } from 'lucide-react';
 import './auth.css';
-import { apiBase, clearAccount, login as accountLogin, readAccount, register as accountRegister } from './account.js';
+import { apiBase, clearAccount, login as accountLogin, readAccount } from './account.js';
 import { clearInfiniHonSession, readInfiniHonSession, startInfiniHonLogin } from './infinihon.js';
 
 /**
@@ -12,11 +12,8 @@ import { clearInfiniHonSession, readInfiniHonSession, startInfiniHonLogin } from
  * estudio desde cualquier red sin escribir códigos.
  */
 export default function Auth() {
-  const [mode, setMode] = useState('login');
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
   // El servicio viene del build (VITE_ATELIER_API) o de la última dirección
   // usada en este dispositivo: no se pide en el formulario.
   const apiUrl = apiBase();
@@ -35,22 +32,14 @@ export default function Auth() {
   const submit = async (event) => {
     event.preventDefault();
     setError('');
-    if (mode === 'register' && password !== confirm) {
-      setError('Las dos contraseñas no coinciden.');
-      return;
-    }
     setBusy(true);
     try {
-      const result =
-        mode === 'register'
-          ? await accountRegister({ email, password, name, apiUrl })
-          : await accountLogin({ email, password, apiUrl });
+      const result = await accountLogin({ email, password, apiUrl });
       if (!result.ok) {
         setError(result.error || 'No se pudo completar el acceso.');
         return;
       }
       setPassword('');
-      setConfirm('');
       setSession(result.session);
     } finally {
       setBusy(false);
@@ -141,7 +130,7 @@ export default function Auth() {
                   comienza aquí<span>.</span>
                 </h2>
                 <p className="auth-intro">
-                  Creá tu cuenta o entrá en la que ya usás en Studio. No necesitás instalar nada más.
+                  Entrá con la misma cuenta que usás en Atelier Studio. No necesitás instalar nada más.
                 </p>
                 {infinihonSession ? (
                   <div className="auth-session" style={{ marginBottom: 16 }}>
@@ -181,41 +170,9 @@ export default function Auth() {
                   </button>
                 )}
                 <p className="auth-note" style={{ textAlign: 'center', margin: '14px 0 18px' }}>
-                  o continúa con tu correo
+                  o entrá con tu correo
                 </p>
-                <div className="auth-mode" role="tablist" aria-label="Acceso o registro">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={mode === 'login'}
-                    className={mode === 'login' ? 'chosen' : ''}
-                    onClick={() => setMode('login')}
-                  >
-                    Entrar
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={mode === 'register'}
-                    className={mode === 'register' ? 'chosen' : ''}
-                    onClick={() => setMode('register')}
-                  >
-                    Crear cuenta
-                  </button>
-                </div>
                 <form className="auth-form" onSubmit={submit}>
-                  {mode === 'register' && (
-                    <label>
-                      <span>NOMBRE DEL ESTUDIO</span>
-                      <input
-                        type="text"
-                        value={name}
-                        maxLength={60}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Canal 8, móvil de exteriores…"
-                      />
-                    </label>
-                  )}
                   <label>
                     <span>CORREO</span>
                     <input
@@ -233,38 +190,23 @@ export default function Auth() {
                       type="password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+                      autoComplete="current-password"
                       minLength={8}
                       required
                     />
                   </label>
-                  {mode === 'register' && (
-                    <label>
-                      <span>REPETIR CONTRASEÑA</span>
-                      <input
-                        type="password"
-                        value={confirm}
-                        onChange={(e) => setConfirm(e.target.value)}
-                        autoComplete="new-password"
-                        minLength={8}
-                        required
-                      />
-                    </label>
-                  )}
                   {error && (
                     <div className="auth-error" role="alert">
                       {error}
                     </div>
                   )}
                   <button className="auth-login active" type="submit" disabled={busy}>
-                    {busy ? 'Conectando…' : mode === 'register' ? 'Crear mi cuenta' : 'Entrar a Atelier'}
+                    {busy ? 'Conectando…' : 'Entrar a Atelier'}
                     <ArrowRight size={18} />
                   </button>
                 </form>
                 <p className="auth-note">
-                  {mode === 'register'
-                    ? 'La cuenta es la misma para Studio y Field. Guardá la contraseña: protege el acceso a tu estudio.'
-                    : 'Si todavía no probaste Field, podés abrirlo sin cuenta y vincular con QR.'}
+                  Si todavía no probaste Field, podés abrirlo sin cuenta y vincular con QR.
                 </p>
               </>
             )}

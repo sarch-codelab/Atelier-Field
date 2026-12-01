@@ -5,9 +5,6 @@
 .auth-preview-link{display:inline-flex;align-items:center;gap:5px;margin-top:12px;color:#c9f47d;font-size:11px;font-weight:700}.auth-preview-link:hover{text-decoration:underline}
 
 /* Formulario de cuenta (Atelier Studio + Field) */
-.auth-mode{display:flex;gap:6px;padding:4px;background:#141a14;border:1px solid #3b4938;border-radius:6px;margin-bottom:20px}
-.auth-mode button{flex:1;min-height:38px;border:0;border-radius:4px;background:transparent;color:#a7b3a2;font:700 11px 'DM Sans',sans-serif;letter-spacing:.6px;cursor:pointer}
-.auth-mode button.chosen{background:#31402c;color:#d9f3b4}
 .auth-form{display:flex;flex-direction:column;gap:13px}
 .auth-form label{display:flex;flex-direction:column;gap:7px}
 .auth-form label span{font-size:9px;letter-spacing:1.3px;font-weight:700;color:#a5b39f}
