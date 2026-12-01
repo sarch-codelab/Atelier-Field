@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, LockKeyhole, Sparkles } from 'lucide-react';
 import './auth.css';
 import { apiBase, clearAccount, login as accountLogin, readAccount } from './account.js';
 import { clearInfiniHonSession, readInfiniHonSession, startInfiniHonLogin } from './infinihon.js';
+import useRedirectGuard from './useRedirectGuard.js';
 
 /**
  * Una sola cuenta para Atelier Studio y Atelier Field.
@@ -22,6 +23,10 @@ export default function Auth() {
   const [session, setSession] = useState(() => readAccount());
   const [infinihonSession, setInfinihonSession] = useState(() => readInfiniHonSession());
   const [infinihonBusy, setInfiniHonBusy] = useState(false);
+  // Si el acceso con InfiniHon se cancela (o la navegación no llega a ocurrir),
+  // el botón se libera solo: nunca queda "Redirigiendo…" para siempre.
+  const releaseInfiniHon = useCallback(() => setInfiniHonBusy(false), []);
+  const infinihonRedirect = useRedirectGuard(releaseInfiniHon);
 
   useEffect(() => {
     document.title = 'Tu cuenta — Atelier Graphics';
@@ -153,8 +158,10 @@ export default function Auth() {
                     onClick={async () => {
                       setError('');
                       setInfiniHonBusy(true);
+                      infinihonRedirect.arm();
                       const result = await startInfiniHonLogin({ returnTo: '/auth' });
                       if (!result.ok) {
+                        infinihonRedirect.cancel();
                         setInfiniHonBusy(false);
                         setError(result.error);
                       }

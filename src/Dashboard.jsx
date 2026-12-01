@@ -18,6 +18,7 @@ import {
 import './dashboard.css';
 import { apiBase, clearAccount, isSecureSignal, readAccount, studioInfo } from './account.js';
 import { clearInfiniHonSession, readInfiniHonSession, startInfiniHonLogin } from './infinihon.js';
+import useRedirectGuard from './useRedirectGuard.js';
 
 /**
  * PANEL DEL ESTUDIO — consola de producto.
@@ -136,6 +137,8 @@ export default function Dashboard() {
   const [session, setSession] = useState(() => readAccount());
   const [infinihonSession, setInfinihonSession] = useState(() => readInfiniHonSession());
   const [infinihonBusy, setInfiniHonBusy] = useState(false);
+  const releaseInfiniHon = useCallback(() => setInfiniHonBusy(false), []);
+  const infinihonRedirect = useRedirectGuard(releaseInfiniHon);
   const [samples, setSamples] = useState([]);
   const [pending, setPending] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -520,8 +523,10 @@ export default function Dashboard() {
                         onClick={async () => {
                           setError('');
                           setInfiniHonBusy(true);
+                          infinihonRedirect.arm();
                           const result = await startInfiniHonLogin({ returnTo: '/dashboard' });
                           if (!result.ok) {
+                            infinihonRedirect.cancel();
                             setInfiniHonBusy(false);
                             setError(result.error);
                           }
