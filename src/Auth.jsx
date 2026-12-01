@@ -167,7 +167,7 @@ export default function Auth() {
                     <ArrowRight size={18} />
                   </button>
                 )}
-                <p className="auth-note" style={{ textAlign: 'center', margin: '14px 0 18px' }}>
+                <p className="auth-note auth-note-center">
                   o entrá con tu correo
                 </p>
                 <form className="auth-form" onSubmit={submit}>
