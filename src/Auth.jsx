@@ -64,10 +64,6 @@ export default function Auth() {
               <img src="/atelier-mark.svg" alt="" />
               <span>ATELIER GRAPHICS</span>
             </div>
-            <div className="auth-label">
-              <span /> {session ? 'SESIÓN INICIADA' : 'BIENVENIDO A ATELIER'}
-            </div>
-
             {session ? (
               <>
                 <h2 id="auth-title">
@@ -132,9 +128,6 @@ export default function Auth() {
                   <br />
                   comienza aquí<span>.</span>
                 </h2>
-                <p className="auth-intro">
-                  Entrá con la misma cuenta que usás en Atelier Studio. No necesitás instalar nada más.
-                </p>
                 {infinihonSession ? (
                   <div className="auth-session" style={{ marginBottom: 16 }}>
                     <div>
@@ -212,7 +205,16 @@ export default function Auth() {
                   </button>
                 </form>
                 <p className="auth-note">
-                  Si todavía no probaste Field, podés abrirlo sin cuenta y vincular con QR.
+                  ¿Todavía no tenés cuenta? Se crea en{' '}
+                  <a
+                    className="auth-create"
+                    href="https://infinihon.vercel.app/auth/register"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    InfiniHon <ArrowUpRight size={11} />
+                  </a>
+                  . Si todavía no probaste Field, podés abrirlo sin cuenta y vincular con QR.
                 </p>
               </>
             )}
