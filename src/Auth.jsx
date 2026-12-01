@@ -249,17 +249,6 @@ export default function Auth() {
             La misma cuenta en Atelier Studio y en Atelier Field. El estudio y el teléfono se encuentran solos, desde
             cualquier red.
           </p>
-          <div className="auth-visual">
-            <div className="auth-visual-top">
-              <span>ATELIER GRAPHICS</span>
-              <Sparkles size={18} />
-            </div>
-            <img src="/atelier-architecture.png" alt="Composición de arquitectura geométrica" />
-            <div className="auth-visual-bottom">
-              <span>CREA / CONECTA / CUENTA</span>
-              <span>01 — 02</span>
-            </div>
-          </div>
         </section>
       </main>
       <footer className="auth-footer">
