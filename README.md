@@ -22,14 +22,14 @@
 
 No necesita una instalación nativa: se abre desde el navegador y puede añadirse a la pantalla de inicio en dispositivos compatibles.
 
-> **Estado del proyecto:** Field incluye un cliente de señalización y WebRTC, pero la conexión completa depende de una versión compatible de Studio y de infraestructura de señalización adecuada. El flujo por Internet móvil, el relay y TURN aún requieren integración y pruebas con dispositivos reales. No se debe asumir que la transmisión en 4G ya está lista para producción.
+> **Estado del proyecto:** Field y Studio comparten el protocolo de señalización v1 y una **cuenta de Atelier**. Con la misma cuenta en las dos puntas, el teléfono entra al estudio desde cualquier red (4G, otra WiFi) a través del relay, sin códigos. El despliegue del relay y de TURN se hace una vez en un VPS (ver [`docs/cuentas-y-remoto.md`](https://github.com/sarch-codelab/Atelier-Studio/blob/main/docs/cuentas-y-remoto.md)). La validación con teléfonos reales en 4G y el funcionamiento prolongado siguen siendo pruebas de campo pendientes.
 
 ## Lo que encontrarás
 
 - **Cámara y micrófono reales**, con permisos del navegador y selección de entrada de audio cuando el dispositivo lo permite.
 - **Vista previa adaptable**, orientación horizontal o vertical, cuadrícula y modo ampliado con salida visible.
 - **Controles según las capacidades del dispositivo:** cambio de cámara, zoom, linterna y ajustes manuales cuando están disponibles.
-- **Vinculación con Studio** mediante QR o código y dirección de señalización, según el contrato compatible implementado actualmente.
+- **Vinculación con Studio** por cuenta (sin códigos) o, para invitados, mediante QR/código y dirección de señalización.
 - **Estado de conexión, tally y estadísticas** obtenidas de la sesión WebRTC cuando están disponibles; sin inventar métricas que el navegador no proporcione.
 - **Recuperación de sesión y reconexión**, sujetas al estado del navegador, la red y Studio.
 - **Acceso desde la pantalla de inicio** mediante el manifiesto web en navegadores compatibles.
@@ -42,10 +42,10 @@ La imagen que aparece antes de activar la cámara es una pieza de identidad visu
 
 1. Abre [Atelier Field](https://atelier-graphics.vercel.app/field) desde un teléfono con navegador compatible.
 2. Activa la cámara y concede los permisos de cámara y micrófono que necesites.
-3. En una versión compatible de Atelier Studio, genera el enlace o QR de vinculación; también puedes introducir el código y la dirección de señalización en Field.
+3. Inicia sesión con tu cuenta de Atelier en [/auth](https://atelier-graphics.vercel.app/auth) (la misma que usa Studio) y pulsa **Conectar con mi cuenta**.
 4. Comprueba el estado de conexión y la imagen en Studio antes de salir al aire.
 
-> El enlace del QR y la señalización deben ser compatibles con la versión de Field. El diseño más reciente de relay por salas de Studio todavía necesita coordinación con este cliente; no se ha verificado el recorrido completo entre ambos proyectos.
+> Sin cuenta también se puede vincular con el QR o el código de 8 caracteres que muestra Studio. Ese camino sigue funcionando igual que antes.
 
 ### Añadir a la pantalla de inicio
 
@@ -121,9 +121,11 @@ vercel.json        Reglas de rutas para Vercel
 
 El identificador técnico histórico `atelier-phone` puede aparecer en el código o en el protocolo; el nombre del producto es **Atelier Field**.
 
-## Cuenta InfiniHon
+## Cuenta de Atelier
 
-Se está explorando un inicio de sesión compartido para Atelier mediante una cuenta InfiniHon. **Aún no está integrado ni es requisito para usar Field.** La ruta `/auth` es una vista previa: todavía no crea cuentas ni inicia sesión. La conexión automática entre Studio y Field asociada a una cuenta también está en diseño; el flujo actual sigue utilizando vinculación por QR o código.
+`/auth` crea la cuenta e inicia sesión contra el **servicio de Atelier** que despliegue el canal (el mismo relay de señalización). La cuenta es compartida con Atelier Studio: al iniciar sesión en las dos puntas, el estudio y el teléfono se encuentran en una sala privada y Field se conecta sin códigos.
+
+La dirección del servicio se configura con `VITE_ATELIER_API` al compilar o se escribe una vez en `/auth` y queda guardada en el teléfono. La contraseña viaja solo al servicio del canal y nunca se guarda en el dispositivo; el token de sesión sí queda en `localStorage` para no pedir la contraseña en cada visita.
 
 ## Parte de Atelier Graphics
 

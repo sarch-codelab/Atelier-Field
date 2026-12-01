@@ -16,6 +16,8 @@
  *  - el teléfono nunca crea ofertas.
  */
 
+import { clearAccount, readAccount } from './account.js';
+
 const PROTOCOL_VERSION = 1;
 const MAX_MESSAGE_BYTES = 256 * 1024;
 const RESUME_KEY = 'atelier.phone.session.v1';
@@ -38,7 +40,7 @@ const STATE_LABEL = Object.freeze({
 });
 
 /** Errores del contrato que cierran la sesión. */
-const TERMINAL_ERRORS = new Set(['bad_code', 'code_used', 'code_expired', 'code_locked', 'resume_failed', 'capacity']);
+const TERMINAL_ERRORS = new Set(['bad_code', 'code_used', 'code_expired', 'code_locked', 'resume_failed', 'capacity', 401]);
 
 /* ------------------------------------------------------------------ */
 /* QR / enlace profundo                                               */
@@ -204,6 +206,17 @@ export function createAtelierLink(options = {}) {
   let lastSample = null;
   let closedByUser = false;
   let helloSent = false;
+  /** Vinculación por cuenta: `{token, accountId}`. Si existe, se entra al
+   *  relay con `join` antes del hello y no hace falta código. */
+  let accountJoin = null;
+  /** Hello pendiente de enviar (después del `join`, o al reconectar). */
+  let pendingHello = null;
+
+  /** Sesión de cuenta guardada en el teléfono, si hay. */
+  const storedAccountJoin = () => {
+    const stored = readAccount();
+    return stored ? { token: stored.token, accountId: stored.account.id } : null;
+  };
   let pendingRestart = false;
   let generation = 0;
   let batteryPercent = null;
@@ -381,8 +394,8 @@ export function createAtelierLink(options = {}) {
     const parts = [];
     if (settings.width && settings.height) parts.push(`${settings.width}×${settings.height}`);
     if (settings.frameRate) parts.push(`${Math.round(settings.frameRate)} fps`);
-    const route = typeof pc.getStats === 'function' ? 'p2p' : '';
-    if (route) parts.push(route);
+    // La ruta real (directa o por TURN) la informa `getStats` en
+    // `candidate-pair`; no se inventa «p2p» cuando no se sabe.
     return parts.join(' · ');
   };
 
@@ -398,8 +411,14 @@ export function createAtelierLink(options = {}) {
     setState('reconectando', `señalización caída; reintento en ${Math.round(delay / 1000)} s`);
     retryTimer = setTimeout(() => {
       const session = snapshot.session;
-      if (!session) return;
-      connect({ type: 'hello', resume: `${session.sessionId}.${session.token}`, device: deviceInfo() });
+      if (session) {
+        connect({ type: 'hello', resume: `${session.sessionId}.${session.token}`, device: deviceInfo() });
+        return;
+      }
+      // Sin sesión pero con cuenta (por ejemplo, la PC se reinició): se vuelve
+      // a entrar a la sala y Studio otorga una sesión nueva.
+      if (!accountJoin) accountJoin = storedAccountJoin();
+      if (accountJoin) connect({ type: 'hello', account: accountJoin.accountId, device: deviceInfo() });
     }, delay);
   };
 
@@ -408,7 +427,14 @@ export function createAtelierLink(options = {}) {
     switch (message.type) {
       case 'welcome': {
         retry = 0;
-        const session = { sessionId: message.sessionId, token: message.token, linkId: message.linkId };
+        const session = {
+          sessionId: message.sessionId,
+          token: message.token,
+          linkId: message.linkId,
+          // La URL se guarda con la sesión: sin ella, recargar la pestaña
+          // dejaba la sesión «reanudable» pero sin destino donde reconectar.
+          wsUrl: snapshot.wsUrl,
+        };
         writeStoredSession(session);
         iceServers = Array.isArray(message.iceServers) ? message.iceServers : [];
         emit({
@@ -425,6 +451,27 @@ export function createAtelierLink(options = {}) {
         }
         break;
       }
+      case 'joined': {
+        // El relay ya autenticó la cuenta: ahora Studio recibe el hello (por
+        // cuenta o la reanudación de sesión) y otorga el enlace.
+        const hello = pendingHello && pendingHello.type === 'hello'
+          ? pendingHello
+          : { type: 'hello', account: accountJoin?.accountId, device: deviceInfo() };
+        send(hello);
+        setState('esperando', 'cuenta verificada; esperando a Atelier');
+        break;
+      }
+      case 'host-gone':
+        // El relay avisa que el Studio se fue. Se cierra el socket para que la
+        // reconexión vuelva a entrar a la sala cuando Studio regrese.
+        closePeer();
+        setState('reconectando', 'Atelier Studio cerró la conexión; se reintenta');
+        try {
+          ws?.close(1000, 'host-gone');
+        } catch {
+          /* ya cerrado */
+        }
+        break;
       case 'offer':
         await answerOffer(message);
         break;
@@ -462,6 +509,12 @@ export function createAtelierLink(options = {}) {
         log('warn', `Atelier: ${message.message || message.code}`);
         if (terminal) {
           writeStoredSession(null);
+          // El servicio rechazó la cuenta (token revocado o vencido): se borra
+          // la sesión local para que no reintente con una credencial muerta.
+          if (Number(message.code) === 401) {
+            clearAccount();
+            accountJoin = null;
+          }
           closePeer();
           emit({ session: null, onAir: false });
           setState('desconectado', message.message || message.code);
@@ -484,6 +537,7 @@ export function createAtelierLink(options = {}) {
   const connect = (hello) => {
     clearTimeout(retryTimer);
     helloSent = false;
+    pendingHello = hello;
     setState('vinculando', 'conectando con Atelier');
     let socket;
     try {
@@ -496,6 +550,14 @@ export function createAtelierLink(options = {}) {
     socket.onopen = () => {
       retry = 0;
       helloSent = true;
+      // Con cuenta: primero el relay autentica el token y abre el canal de la
+      // sala privada; recién después se presenta el hello a Studio.
+      if (accountJoin) {
+        socket.send(
+          JSON.stringify({ v: PROTOCOL_VERSION, type: 'join', token: accountJoin.token }),
+        );
+        return;
+      }
       socket.send(JSON.stringify({ v: PROTOCOL_VERSION, ...hello }));
     };
     socket.onmessage = (event) => {
@@ -543,6 +605,7 @@ export function createAtelierLink(options = {}) {
     /** Aplica el token del QR (o abre la pantalla de código a mano). */
     usePairing(pairing) {
       if (!pairing || !pairing.ws || !pairing.code) return false;
+      accountJoin = null;
       closedByUser = false;
       writeStoredSession(null);
       emit({ wsUrl: pairing.ws, label: pairing.label || '', lastError: null });
@@ -568,6 +631,9 @@ export function createAtelierLink(options = {}) {
       const session = readStoredSession();
       if (!session) return false;
       closedByUser = false;
+      // Al recargar la pestaña hay que volver a entrar a la sala de la cuenta
+      // antes de reanudar: el relay no recuerda el socket anterior.
+      accountJoin = storedAccountJoin();
       emit({ session, wsUrl: snapshot.wsUrl || session.wsUrl || '', lastError: null });
       if (!snapshot.wsUrl) return false;
       connect({ type: 'hello', resume: `${session.sessionId}.${session.token}`, device: deviceInfo() });
@@ -578,6 +644,22 @@ export function createAtelierLink(options = {}) {
     connectWith(pairing) {
       if (!this.usePairing(pairing)) return false;
       connect({ type: 'hello', code: pairing.code, device: deviceInfo() });
+      return true;
+    },
+
+    /**
+     * Conexión por cuenta: el relay verifica el token y abre la sala privada
+     * del estudio; después el hello lleva el id de la cuenta. Es el camino
+     * fuera de la red sin códigos ni direcciones escritas a mano.
+     */
+    connectAccount({ ws, token, accountId, label = '' }) {
+      if (!/^wss?:\/\//i.test(String(ws || ''))) return false;
+      if (!token || !/^[a-f0-9]{6,64}$/i.test(String(accountId || ''))) return false;
+      closedByUser = false;
+      writeStoredSession(null);
+      accountJoin = { token: String(token), accountId: String(accountId) };
+      emit({ wsUrl: String(ws), label: String(label || ''), lastError: null });
+      connect({ type: 'hello', account: accountId, device: deviceInfo() });
       return true;
     },
 
@@ -616,6 +698,7 @@ export function createAtelierLink(options = {}) {
     /** El usuario corta desde el teléfono. */
     disconnect(reason = 'el operador del teléfono cortó') {
       closedByUser = true;
+      accountJoin = null;
       clearTimeout(retryTimer);
       send({ type: 'bye', reason });
       closePeer();
