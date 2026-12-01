@@ -14,6 +14,7 @@ import NotFound from './NotFound.jsx';
 import FieldTour, { rememberTour, shouldShowTour } from './FieldTour.jsx';
 import AccountConnect from './AccountConnect.jsx';
 import { clearAccount, isSecureSignal, readAccount, studioInfo } from './account.js';
+import { applySeo } from './seo.js';
 
 function App(){
  const [cameraOn,setCameraOn]=useState(false), [micOn,setMicOn]=useState(false), [facing,setFacing]=useState('environment'), [grid,setGrid]=useState(false), [orientation,setOrientation]=useState('horizontal'), [modal,setModal]=useState(''), [zoom,setZoom]=useState(1), [error,setError]=useState(''), [quality,setQuality]=useState('1080p'), [address,setAddress]=useState('');
@@ -154,7 +155,12 @@ function App(){
 const currentPath = location.pathname.replace(/\/$/, '') || '/';
 const isField = currentPath === '/field' || (currentPath === '/' && !!parsePairingHash(location.href));
 if (isField) {
- document.title = 'Atelier Field';
+ applySeo({
+  title: 'Atelier Field — la cámara de tu teléfono en el estudio',
+  description: 'Atelier Field convierte el teléfono en una cámara conectada a Atelier Studio, con audio, controles de cámara y vinculación por QR.',
+  path: '/field',
+  noindex: true,
+ });
  document.querySelector('link[rel="icon"]')?.setAttribute('href', '/field-icon-192.png');
  document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href', '/field-icon-180.png');
 }

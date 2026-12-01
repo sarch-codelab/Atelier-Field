@@ -1,0 +1,9 @@
+# Atelier Graphics — atelier-graphics.vercel.app
+User-agent: *
+Allow: /
+Disallow: /auth
+Disallow: /auth/callback
+Disallow: /dashboard
+Disallow: /field
+
+Sitemap: https://atelier-graphics.vercel.app/sitemap.xml

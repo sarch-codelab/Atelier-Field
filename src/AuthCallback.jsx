@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import './auth.css';
 import { completeInfiniHonLogin } from './infinihon.js';
+import { applySeo } from './seo.js';
 
 /**
  * /auth/callback — vuelta del consentimiento de InfiniHon.
@@ -14,7 +15,7 @@ export default function AuthCallback() {
   const [target, setTarget] = useState('/auth');
 
   useEffect(() => {
-    document.title = 'Conectando tu cuenta — Atelier Graphics';
+    applySeo({ title: 'Conectando tu cuenta — Atelier Graphics', path: '/auth/callback', noindex: true });
     let cancelled = false;
     (async () => {
       const result = await completeInfiniHonLogin();

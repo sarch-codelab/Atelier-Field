@@ -19,6 +19,7 @@ import './dashboard.css';
 import { apiBase, clearAccount, isSecureSignal, readAccount, studioInfo } from './account.js';
 import { clearInfiniHonSession, readInfiniHonSession, startInfiniHonLogin } from './infinihon.js';
 import useRedirectGuard from './useRedirectGuard.js';
+import { applySeo } from './seo.js';
 
 /**
  * PANEL DEL ESTUDIO — consola de producto.
@@ -153,7 +154,12 @@ export default function Dashboard() {
   const inFlight = useRef(false);
 
   useEffect(() => {
-    document.title = 'Panel del estudio — Atelier Graphics';
+    applySeo({
+      title: 'Panel del estudio — Atelier Graphics',
+      description: 'Estado del estudio, teléfonos vinculados y señal de Atelier Field.',
+      path: '/dashboard',
+      noindex: true,
+    });
   }, []);
 
   useEffect(() => {
