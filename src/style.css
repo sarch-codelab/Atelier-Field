@@ -53,6 +53,3 @@
 .account-actions{display:flex;flex-direction:column;gap:8px}
 .account-logout{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:2px 0;color:#a2b39b;font-size:11px;cursor:pointer}
 .account-logout:hover{color:#d9f3b4}
-
-.account-box a.modal-button{text-decoration:none}
-.account-box a.modal-button svg{flex:none}
