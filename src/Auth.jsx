@@ -17,9 +17,9 @@ export default function Auth() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [apiUrl, setApiUrl] = useState(apiBase());
-  // Si el build ya trae VITE_ATELIER_API, el operador no ve la dirección.
-  const [editService, setEditService] = useState(() => !apiBase());
+  // El servicio viene del build (VITE_ATELIER_API) o de la última dirección
+  // usada en este dispositivo: no se pide en el formulario.
+  const apiUrl = apiBase();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [session, setSession] = useState(() => readAccount());
@@ -250,29 +250,6 @@ export default function Auth() {
                         required
                       />
                     </label>
-                  )}
-                  {editService ? (
-                    <label>
-                      <span>SERVICIO DE ATELIER</span>
-                      <input
-                        type="url"
-                        value={apiUrl}
-                        onChange={(e) => setApiUrl(e.target.value)}
-                        placeholder="https://relay.midominio.com"
-                        autoCapitalize="none"
-                        autoCorrect="off"
-                        spellCheck={false}
-                      />
-                    </label>
-                  ) : (
-                    <>
-                      <p className="auth-note">
-                        Servicio configurado: <strong>{apiUrl.replace(/^https?:\/\//, '')}</strong>
-                      </p>
-                      <button className="auth-switch" type="button" onClick={() => setEditService(true)}>
-                        Cambiar servicio
-                      </button>
-                    </>
                   )}
                   {error && (
                     <div className="auth-error" role="alert">
