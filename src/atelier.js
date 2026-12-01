@@ -22,6 +22,17 @@ const PROTOCOL_VERSION = 1;
 const MAX_MESSAGE_BYTES = 256 * 1024;
 const RESUME_KEY = 'atelier.phone.session.v1';
 
+/** Misma regla que el relay: la sala es un identificador, no una frase. */
+function normalizeRoom(value) {
+  return typeof value === 'string'
+    ? value
+        .trim()
+        .replace(/[\u0000-\u001f\u007f]/g, '')
+        .replace(/[^A-Za-z0-9._-]/g, '')
+        .slice(0, 64)
+    : '';
+}
+
 /** Estados públicos (los mismos que muestra el operador). */
 export const LINK_STATES = Object.freeze([
   'esperando',
@@ -63,6 +74,9 @@ export function parsePairingToken(token) {
       ws: parsed.ws,
       code: parsed.code.trim(),
       label: typeof parsed.label === 'string' ? parsed.label.slice(0, 80) : '',
+      // La sala viene en el QR de Studio. Sin ella, el relay manda al teléfono
+      // a la sala pública y el host de la instalación no lo ve.
+      room: normalizeRoom(parsed.room),
     };
   } catch {
     return null;
@@ -209,6 +223,8 @@ export function createAtelierLink(options = {}) {
   /** Vinculación por cuenta: `{token, accountId}`. Si existe, se entra al
    *  relay con `join` antes del hello y no hace falta código. */
   let accountJoin = null;
+  /** Sala de la instalación, leída del QR. Se repite en cada hello. */
+  let room = '';
   /** Hello pendiente de enviar (después del `join`, o al reconectar). */
   let pendingHello = null;
 
@@ -412,7 +428,12 @@ export function createAtelierLink(options = {}) {
     retryTimer = setTimeout(() => {
       const session = snapshot.session;
       if (session) {
-        connect({ type: 'hello', resume: `${session.sessionId}.${session.token}`, device: deviceInfo() });
+        connect({
+          type: 'hello',
+          resume: `${session.sessionId}.${session.token}`,
+          room: room || undefined,
+          device: deviceInfo(),
+        });
         return;
       }
       // Sin sesión pero con cuenta (por ejemplo, la PC se reinició): se vuelve
@@ -434,6 +455,9 @@ export function createAtelierLink(options = {}) {
           // La URL se guarda con la sesión: sin ella, recargar la pestaña
           // dejaba la sesión «reanudable» pero sin destino donde reconectar.
           wsUrl: snapshot.wsUrl,
+          // La sala también: el resume tiene que volver a la misma, no a la
+          // pública, justo cuando la red se cae.
+          room,
         };
         writeStoredSession(session);
         iceServers = Array.isArray(message.iceServers) ? message.iceServers : [];
@@ -606,6 +630,7 @@ export function createAtelierLink(options = {}) {
     usePairing(pairing) {
       if (!pairing || !pairing.ws || !pairing.code) return false;
       accountJoin = null;
+      room = normalizeRoom(pairing.room);
       closedByUser = false;
       writeStoredSession(null);
       emit({ wsUrl: pairing.ws, label: pairing.label || '', lastError: null });
@@ -620,6 +645,7 @@ export function createAtelierLink(options = {}) {
       if (clean.length !== 8) return false;
       if (!/^wss?:\/\//i.test(String(wsUrl || ''))) return false;
       closedByUser = false;
+      room = '';
       writeStoredSession(null);
       emit({ wsUrl: String(wsUrl), lastError: null });
       connect({ type: 'hello', code: clean, device: deviceInfo() });
@@ -634,16 +660,22 @@ export function createAtelierLink(options = {}) {
       // Al recargar la pestaña hay que volver a entrar a la sala de la cuenta
       // antes de reanudar: el relay no recuerda el socket anterior.
       accountJoin = storedAccountJoin();
+      room = normalizeRoom(session.room);
       emit({ session, wsUrl: snapshot.wsUrl || session.wsUrl || '', lastError: null });
       if (!snapshot.wsUrl) return false;
-      connect({ type: 'hello', resume: `${session.sessionId}.${session.token}`, device: deviceInfo() });
+      connect({
+        type: 'hello',
+        resume: `${session.sessionId}.${session.token}`,
+        room: room || undefined,
+        device: deviceInfo(),
+      });
       return true;
     },
 
     /** Vincula con el token del QR. */
     connectWith(pairing) {
       if (!this.usePairing(pairing)) return false;
-      connect({ type: 'hello', code: pairing.code, device: deviceInfo() });
+      connect({ type: 'hello', code: pairing.code, room: room || undefined, device: deviceInfo() });
       return true;
     },
 
@@ -657,6 +689,7 @@ export function createAtelierLink(options = {}) {
       if (!token || !/^[a-f0-9]{6,64}$/i.test(String(accountId || ''))) return false;
       closedByUser = false;
       writeStoredSession(null);
+      room = '';
       accountJoin = { token: String(token), accountId: String(accountId) };
       emit({ wsUrl: String(ws), label: String(label || ''), lastError: null });
       connect({ type: 'hello', account: accountId, device: deviceInfo() });
