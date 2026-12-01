@@ -137,7 +137,14 @@ export default function Dashboard() {
   const [session, setSession] = useState(() => readAccount());
   const [infinihonSession, setInfinihonSession] = useState(() => readInfiniHonSession());
   const [infinihonBusy, setInfiniHonBusy] = useState(false);
-  const releaseInfiniHon = useCallback(() => setInfiniHonBusy(false), []);
+  const [infinihonNotice, setInfiniHonNotice] = useState('');
+  const infinihonPending = useRef(false);
+  const releaseInfiniHon = useCallback(() => {
+    setInfiniHonBusy(false);
+    if (!infinihonPending.current) return;
+    infinihonPending.current = false;
+    setInfiniHonNotice('No se completó el acceso con InfiniHon. Podés intentarlo de nuevo.');
+  }, []);
   const infinihonRedirect = useRedirectGuard(releaseInfiniHon);
   const [samples, setSamples] = useState([]);
   const [pending, setPending] = useState(false);
@@ -522,10 +529,13 @@ export default function Dashboard() {
                         disabled={infinihonBusy}
                         onClick={async () => {
                           setError('');
+                          setInfiniHonNotice('');
+                          infinihonPending.current = true;
                           setInfiniHonBusy(true);
                           infinihonRedirect.arm();
                           const result = await startInfiniHonLogin({ returnTo: '/dashboard' });
                           if (!result.ok) {
+                            infinihonPending.current = false;
                             infinihonRedirect.cancel();
                             setInfiniHonBusy(false);
                             setError(result.error);
@@ -537,6 +547,11 @@ export default function Dashboard() {
                           {infinihonBusy ? 'Redirigiendo…' : 'Conectar InfiniHon'}
                         </span>
                       </button>
+                    )}
+                    {infinihonNotice && !infinihonBusy && (
+                      <p className="dash-notice" role="status">
+                        {infinihonNotice}
+                      </p>
                     )}
                   </section>
 

@@ -164,3 +164,6 @@
   .dash-footer{padding:14px 18px}
 }
 @media(max-width:600px){.dash-kpis{grid-template-columns:1fr}.dash-crumbs span,.dash-crumbs svg{display:none}.dash-title h1{font-size:22px}.dash-card{padding:14px 15px 15px}}
+
+/* Aviso suave cuando el acceso con InfiniHon se cancela. */
+.dash-notice{margin:9px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:5px;background:#121914;color:#bfcdb6;font-size:11px;line-height:1.5}
