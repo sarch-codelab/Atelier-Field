@@ -60,9 +60,8 @@ export default function Auth() {
       <main className="auth-main">
         <section className="auth-panel" aria-labelledby="auth-title">
           <div className="auth-panel-inner">
-            <div className="auth-panel-top">
-              <img src="/atelier-mark.svg" alt="" />
-              <span>ATELIER GRAPHICS</span>
+            <div className="auth-label">
+              <span /> {session ? 'SESIÓN INICIADA' : 'BIENVENIDO A ATELIER'}
             </div>
             {session ? (
               <>
