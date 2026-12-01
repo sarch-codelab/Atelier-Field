@@ -6,6 +6,7 @@ import { createAtelierLink, parsePairingHash } from './atelier.js';
 import Landing from './Landing.jsx';
 import Studio from './Studio.jsx';
 import Auth from './Auth.jsx';
+import Dashboard from './Dashboard.jsx';
 import AuthCallback from './AuthCallback.jsx';
 import NotFound from './NotFound.jsx';
 import FieldTour, { rememberTour, shouldShowTour } from './FieldTour.jsx';
@@ -120,10 +121,12 @@ if (isField) {
 }
 const isAuthCallback = currentPath === '/auth/callback';
 const isAuth = currentPath === '/auth';
+const isDashboard = currentPath === '/dashboard';
 createRoot(document.getElementById('root')).render(
   isField ? <App/>
     : isAuthCallback ? <AuthCallback/>
     : isAuth ? <Auth/>
+    : isDashboard ? <Dashboard/>
     : currentPath === '/studio' ? <Studio/>
     : currentPath === '/' ? <Landing/>
     : <NotFound/>

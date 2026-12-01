@@ -97,6 +97,9 @@ export default function Auth() {
                 <a className="auth-login active" href="/field">
                   Abrir Atelier Field <ArrowRight size={18} />
                 </a>
+                <a className="auth-preview-link" href="/dashboard">
+                  Ver el panel del estudio <ArrowUpRight size={12} />
+                </a>
                 <button
                   className="auth-switch"
                   type="button"
