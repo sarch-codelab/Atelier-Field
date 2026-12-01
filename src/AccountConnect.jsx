@@ -1,38 +1,16 @@
-import React, { useState } from 'react';
-import { LogOut, UserRound, Wifi } from 'lucide-react';
-import { apiBase, clearAccount, login as accountLogin } from './account.js';
+import React from 'react';
+import { ArrowUpRight, LogOut, UserRound, Wifi } from 'lucide-react';
+import { clearAccount } from './account.js';
 
 /**
- * Bloque de cuenta dentro del modal de conexión.
+ * Bloque de cuenta dentro del modal de conexión de Field.
  *
- * Si ya hay sesión, muestra con qué cuenta se va a conectar y un botón para
- * entrar al estudio. Si no, permite iniciar sesión sin salir de Field.
- *
- * La dirección del servicio ya no se pide acá: viene de `VITE_ATELIER_API` en
- * el build o de la última usada en el dispositivo (`apiBase()`).
+ * Con sesión iniciada muestra con qué cuenta se va a conectar y el botón para
+ * entrar al estudio. Sin sesión no pide nada acá: el correo y la contraseña se
+ * escriben en `/auth`, que es la misma cuenta que usa Studio. Así Field nunca
+ * guarda ni pide credenciales en el teléfono.
  */
 export default function AccountConnect({ account, busy, onLogin, onConnect }) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [working, setWorking] = useState(false);
-  const [problem, setProblem] = useState('');
-
-  const submit = async () => {
-    setWorking(true);
-    setProblem('');
-    try {
-      const result = await accountLogin({ email, password, apiUrl: account?.apiUrl || apiBase() });
-      if (!result.ok) {
-        setProblem(result.error || 'No se pudo iniciar sesión.');
-        return;
-      }
-      setPassword('');
-      onLogin?.(result.session);
-    } finally {
-      setWorking(false);
-    }
-  };
-
   if (account?.account) {
     return (
       <div className="account-box">
@@ -68,33 +46,12 @@ export default function AccountConnect({ account, busy, onLogin, onConnect }) {
   return (
     <div className="account-box">
       <p className="account-note">
-        <UserRound size={14} /> Iniciá sesión con la cuenta que usás en Atelier Studio.
+        <UserRound size={14} /> Tu cuenta de Atelier se inicia en <strong>/auth</strong>: es la misma que usás en
+        Studio.
       </p>
-      <label>Correo</label>
-      <input
-        type="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        placeholder="tu@correo.com"
-        autoCapitalize="none"
-        autoCorrect="off"
-        spellCheck={false}
-      />
-      <label>Contraseña</label>
-      <input
-        type="password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        placeholder="••••••••"
-      />
-      {problem && (
-        <div className="modal-tip error" role="alert">
-          {problem}
-        </div>
-      )}
-      <button className="modal-button" onClick={submit} disabled={working || busy} type="button">
-        {working ? 'Entrando…' : 'Iniciar sesión'}
-      </button>
+      <a className="modal-button secondary" href="/auth">
+        Entrar a Atelier <ArrowUpRight size={14} />
+      </a>
     </div>
   );
 }
