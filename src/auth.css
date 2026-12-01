@@ -25,3 +25,20 @@
    texto (mask), así el trazo blanco del logo se lee sobre el botón claro. */
 .auth-login-label{display:flex;align-items:center;gap:10px;min-width:0}
 .auth-infinihon-mark{flex:none;display:block;width:13px;height:26px;background:currentColor;-webkit-mask:url('/infinihon-mark.png') center center/contain no-repeat;mask:url('/infinihon-mark.png') center center/contain no-repeat}
+
+/* ---------------------------------------------------------------------------
+   Vidrio en la tarjeta de acceso.
+   El hero queda intacto: lo único que cambia es la tarjeta, que ahora deja
+   pasar la fotografía desenfocada. El vidrio se tiñe con el verde profundo de
+   la marca (nunca vidrio blanco ni azul) y conserva el borde de un píxel, las
+   esquinas de 8 px y el aire del resto del sitio.
+--------------------------------------------------------------------------- */
+.auth-panel{position:relative;background:linear-gradient(155deg,rgba(48,60,45,.56) 0%,rgba(24,30,24,.64) 45%,rgba(13,17,14,.72) 100%);border:1px solid rgba(150,178,136,.28);border-radius:8px;-webkit-backdrop-filter:blur(20px) saturate(125%);backdrop-filter:blur(20px) saturate(125%);box-shadow:0 26px 60px rgba(6,9,7,.5),inset 0 1px 0 rgba(230,243,220,.14),inset 0 -1px 0 rgba(0,0,0,.22)}
+/* Los campos se hunden en el vidrio en vez de quedar como placas opacas. */
+.auth-form input{background:rgba(10,14,11,.52);border-color:rgba(140,168,127,.32)}
+.auth-form input:focus{border-color:#9fbd7f;box-shadow:0 0 0 2px rgba(166,200,124,.18),inset 0 1px 0 rgba(0,0,0,.25)}
+.auth-session div{background:rgba(9,13,10,.3);border-color:rgba(140,168,127,.22)}
+.auth-divider{background:linear-gradient(90deg,rgba(150,178,136,0),rgba(150,178,136,.42) 22%,rgba(150,178,136,.42) 78%,rgba(150,178,136,0))}
+/* Sin desenfoque disponible, el vidrio vuelve a ser una tarjeta sólida del mismo tono. */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.auth-panel{background:linear-gradient(155deg,#232c22,#151a16 60%,#111512)}}
+@media(max-width:800px){.auth-panel{-webkit-backdrop-filter:blur(14px) saturate(120%);backdrop-filter:blur(14px) saturate(120%);box-shadow:0 18px 40px rgba(6,9,7,.45),inset 0 1px 0 rgba(230,243,220,.13)}}
