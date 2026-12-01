@@ -69,32 +69,6 @@ export default function Auth() {
         </a>
       </header>
       <main className="auth-main">
-        <section className="auth-story" aria-label="Atelier Graphics">
-          <div className="auth-label">
-            <span /> TU ESPACIO PARA CREAR
-          </div>
-          <h1>
-            Una cuenta.
-            <br />
-            <em>Muchas historias.</em>
-            <Sparkles className="auth-heading-spark" size={24} aria-hidden="true" />
-          </h1>
-          <p>
-            La misma cuenta en Atelier Studio y en Atelier Field. El estudio y el teléfono se encuentran solos, desde
-            cualquier red.
-          </p>
-          <div className="auth-visual">
-            <div className="auth-visual-top">
-              <span>ATELIER GRAPHICS</span>
-              <Sparkles size={18} />
-            </div>
-            <img src="/atelier-architecture.png" alt="Composición de arquitectura geométrica" />
-            <div className="auth-visual-bottom">
-              <span>CREA / CONECTA / CUENTA</span>
-              <span>01 — 02</span>
-            </div>
-          </div>
-        </section>
         <section className="auth-panel" aria-labelledby="auth-title">
           <div className="auth-panel-inner">
             <div className="auth-panel-top">
@@ -331,6 +305,32 @@ export default function Auth() {
             <div className="auth-secure">
               <LockKeyhole size={15} />
               <span>La contraseña viaja solo al servicio de tu estudio y nunca se guarda en este dispositivo.</span>
+            </div>
+          </div>
+        </section>
+        <section className="auth-story" aria-label="Atelier Graphics">
+          <div className="auth-label">
+            <span /> TU ESPACIO PARA CREAR
+          </div>
+          <h1>
+            Una cuenta.
+            <br />
+            <em>Muchas historias.</em>
+            <Sparkles className="auth-heading-spark" size={24} aria-hidden="true" />
+          </h1>
+          <p>
+            La misma cuenta en Atelier Studio y en Atelier Field. El estudio y el teléfono se encuentran solos, desde
+            cualquier red.
+          </p>
+          <div className="auth-visual">
+            <div className="auth-visual-top">
+              <span>ATELIER GRAPHICS</span>
+              <Sparkles size={18} />
+            </div>
+            <img src="/atelier-architecture.png" alt="Composición de arquitectura geométrica" />
+            <div className="auth-visual-bottom">
+              <span>CREA / CONECTA / CUENTA</span>
+              <span>01 — 02</span>
             </div>
           </div>
         </section>
