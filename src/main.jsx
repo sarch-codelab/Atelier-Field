@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Aperture, ArrowLeftRight, ArrowUpRight, Asterisk, Camera, Check, ChevronDown, CircleHelp, Expand, Eye, FlipHorizontal, Grid2X2, Info, Link2, LockKeyhole, Mic, MicOff, Monitor, MoreHorizontal, Radio, Settings2, Signal, Smartphone, Sparkles, Video, VideoOff, Wifi, X, Zap, ZoomIn, RotateCcw } from 'lucide-react';
+import { Aperture, ArrowLeftRight, ArrowUpRight, Camera, Check, ChevronDown, CircleHelp, ChevronRight, Clapperboard, Globe, LayoutDashboard, LogOut, UserRound, Expand, Eye, FlipHorizontal, Grid2X2, Info, Link2, LockKeyhole, Mic, MicOff, Monitor, MoreHorizontal, Radio, Settings2, Signal, Smartphone, Sparkles, Video, VideoOff, Wifi, X, Zap, ZoomIn, RotateCcw } from 'lucide-react';
 import './style.css';
+import './dashboard.css';
+import './field-shell.css';
 import { createAtelierLink, parsePairingHash } from './atelier.js';
 import Landing from './Landing.jsx';
 import Studio from './Studio.jsx';
@@ -11,7 +13,7 @@ import AuthCallback from './AuthCallback.jsx';
 import NotFound from './NotFound.jsx';
 import FieldTour, { rememberTour, shouldShowTour } from './FieldTour.jsx';
 import AccountConnect from './AccountConnect.jsx';
-import { isSecureSignal, readAccount, studioInfo } from './account.js';
+import { clearAccount, isSecureSignal, readAccount, studioInfo } from './account.js';
 
 function App(){
  const [cameraOn,setCameraOn]=useState(false), [micOn,setMicOn]=useState(false), [facing,setFacing]=useState('environment'), [grid,setGrid]=useState(false), [orientation,setOrientation]=useState('horizontal'), [modal,setModal]=useState(''), [zoom,setZoom]=useState(1), [error,setError]=useState(''), [quality,setQuality]=useState('1080p'), [address,setAddress]=useState('');
@@ -84,9 +86,44 @@ function App(){
   }finally{setAccountBusy(false)}
  };
  const connectPanel=<><div className="modal-icon"><Link2 size={22}/></div><div className="eyebrow">ATELIER STUDIO + FIELD</div><h2>Conecta tu estudio</h2><AccountConnect account={account} busy={accountBusy} onLogin={setAccount} onConnect={connectWithAccount}/>{pairing?<><p>El QR de Atelier ya está cargado{pairing.label?` para «${pairing.label}»`:''}. Confirma para enviar tu cámara al estudio.</p><label>Servicio de Atelier</label><input value={pairing.ws} readOnly/><label>Código</label><input value={pairing.code.replace(/(.{4})/g,'$1-').replace(/-$/,'')} readOnly/><button className="modal-button" onClick={()=>{const ok=atelier.current?.connectWith(pairing);if(!ok)setPairingError('No se pudo iniciar la conexión.');else setModal('')}}>Conectar ahora</button><div className="modal-tip"><Wifi size={16}/> La vinculación es de un solo uso: si vence, pide otro código en Atelier.</div></>:<><p>Escanea el QR que muestra Atelier o escribe el código de 8 caracteres y la dirección del servicio.</p><label>Código de Atelier</label><input value={manualCode} onChange={e=>setManualCode(e.target.value)} placeholder="ABCD-EFGH" autoCapitalize="characters" autoCorrect="off" spellCheck={false}/><label>Servicio de señalización</label><input value={manualWs} onChange={e=>setManualWs(e.target.value)} placeholder="wss://senales.midominio.com/signal" autoCapitalize="none" autoCorrect="off" spellCheck={false}/><button className="modal-button" onClick={()=>{const ok=atelier.current?.pairWithCode(manualCode,manualWs);if(!ok)setPairingError('Revisa el código (8 caracteres) y la dirección wss://.');else setModal('')}}>Conectar con código</button><div className="modal-tip"><Wifi size={16}/> La dirección wss:// viene en el QR. Fuera de la red local también hace falta TURN.</div></>}{pairingError&&<div className="modal-tip error"><Info size={16}/> {pairingError}</div>}{link?.lastError&&<div className="modal-tip error"><Info size={16}/> {link.lastError.message}</div>}<button className="modal-button secondary" onClick={()=>setModal('')}>Cerrar</button></>;
- return <div className="app">
-  <header className="topbar"><div className="brand"><img className="primary-brand" src="/atelier-primary.png" alt="Atelier — Broadcast Production Suite"/></div><button className="help" onClick={()=>setModal('help')}><CircleHelp size={16}/><span>Ayuda</span></button></header>
-  <main><div className="heading"><div><div className="eyebrow"><span/> TU CÁMARA, EN CUALQUIER LUGAR</div><h1>Tu estudio de bolsillo<span>.</span></h1><p>Todo listo para capturar lo que importa.</p></div><div className="heading-right"><span className="pulse"/> MODO CÁMARA <span className="heading-divider"/> <span>ATELIER FIELD</span></div></div>
+ return <div className="app dash field-app">
+  <aside className="dash-side">
+   <a className="dash-brand" href="/" aria-label="Atelier Graphics, inicio"><img src="/atelier-primary.png" alt="Atelier"/><span>GRAPHICS</span></a>
+   <nav className="dash-menu" aria-label="Secciones de Atelier">
+    <p>PRINCIPAL</p>
+    <a href="/dashboard"><LayoutDashboard size={16}/> Panel del estudio</a>
+    <a href="/field" className="active" aria-current="page"><Camera size={16}/> Atelier Field</a>
+    <a href="/studio"><Clapperboard size={16}/> Atelier Studio</a>
+    <p>CUENTA</p>
+    <a href="/auth"><UserRound size={16}/> Acceso y cuenta</a>
+    <a href="https://infinihon.vercel.app/" target="_blank" rel="noreferrer"><Globe size={16}/> InfiniHon Corp. <ArrowUpRight size={12}/></a>
+   </nav>
+   <div className="dash-side-foot">
+    <div className="dash-service">
+     <span className={'dash-dot '+(link?.onAir?'online':link?.session?'online':'offline')}/>
+     <div><strong>{link?.onAir?'En el aire':link?.session?'Vinculado al estudio':'Sin estudio'}</strong><small>{account?.account?.email||'Sin cuenta iniciada'}</small></div>
+    </div>
+    {account?.account
+     ? <button className="dash-signout" type="button" onClick={()=>{clearAccount();setAccount(null)}}><LogOut size={14}/> Cerrar sesión</button>
+     : <a className="dash-signout" href="/auth"><UserRound size={14}/> Iniciar sesión</a>}
+   </div>
+  </aside>
+  <div className="dash-body">
+  <header className="dash-top">
+   <div className="dash-crumbs"><span>ATELIER</span><ChevronRight size={13}/><strong>Atelier Field</strong></div>
+   <div className="dash-top-actions">
+    <span className={'dash-live'+(link?.onAir?' on':'')}><i/>{link?.onAir?'EN EL AIRE':(link?.state||'SIN CONEXIÓN').toUpperCase()}</span>
+    <button className="dash-icon-button" type="button" onClick={()=>setModal('help')} aria-label="Ayuda"><CircleHelp size={15}/></button>
+    <span className="dash-updated">{link?.session?(link.detail||(link.label?'Vinculado con '+link.label:'Vinculado al estudio')):'Tu cámara no se está transmitiendo'}</span>
+    <span className="dash-avatar" title={account?.account?.email||'Sin sesión'}>{(account?.account?.name||account?.account?.email||'AF').replace(/@.*/,'').slice(0,2).toUpperCase()}</span>
+   </div>
+  </header>
+  <nav className="dash-mobile-nav" aria-label="Secciones de Atelier"><a href="/dashboard">Panel</a><a href="/field" className="active" aria-current="page">Field</a><a href="/studio">Studio</a><a href="/auth">Cuenta</a></nav>
+  <main className="dash-content field-content">
+   <div className="dash-title">
+    <div><div className="eyebrow"><span/> TU CÁMARA, EN CUALQUIER LUGAR</div><h1>Tu estudio de bolsillo<span>.</span></h1><p>Todo listo para capturar lo que importa.</p></div>
+    <div className="dash-title-actions"><span className="dash-chip on">MODO CÁMARA</span></div>
+   </div>
   <div className="workspace"><section className="camera-card"><div className="camera-top"><div><span className="section-number">01</span><span className="section-title">VISTA DE CÁMARA</span></div><div className="camera-top-right"><span className="tiny-dot"/> PREVISUALIZACIÓN <button title="Pantalla completa" aria-label="Abrir cámara a pantalla completa" onClick={toggleFullscreen}><Expand size={16}/></button></div></div>
    <div data-tour="camera" className={'viewfinder '+(orientation==='vertical'?'portrait ':'')+(expanded?'expanded':'')} ref={stage}>
     <div className="camera-image" style={{backgroundImage:"url('/atelier-architecture.png')"}}/>{cameraOn&&<video ref={video} autoPlay muted playsInline className={facing==='user'?'mirrored':''}/>}
@@ -105,7 +142,9 @@ function App(){
   <div className="setting"><div className="setting-icon"><Video size={18}/></div><div className="setting-text"><strong>Cámara</strong><small>{facing==='environment'?'Trasera':'Frontal'} · {quality}</small></div><button className={'toggle '+(cameraOn?'on':'')} onClick={()=>cameraOn?stop():start()} aria-label="Activar o desactivar cámara"><i/></button></div>
   <div className="setting"><div className="setting-icon"><Mic size={18}/></div><div className="setting-text"><strong>Micrófono</strong><small>{!cameraOn?'Activa la cámara primero':micOn?'Audio del dispositivo':'Silenciado o no disponible'}</small></div><button className={'toggle '+(micOn?'on':'')} onClick={toggleMic} aria-label="Activar o desactivar micrófono"><i/></button></div><div className="audio-source" data-tour="audio"><label htmlFor="audio-input">ENTRADA DE AUDIO</label><select id="audio-input" value={audioDevices.some(d=>d.deviceId===audioId)?audioId:''} onChange={e=>selectMicrophone(e.target.value)} disabled={!cameraOn||audioBusy||!audioDevices.length}><option value="">{cameraOn?'Predeterminado del sistema':'Activa la cámara primero'}</option>{audioDevices.filter(d=>d.deviceId).map((device,i)=><option key={device.deviceId} value={device.deviceId}>{device.label || `Micrófono ${i+1}`}</option>)}</select><small>Conecta tu micrófono Bluetooth al teléfono. Su disponibilidad depende del navegador y del sistema.</small></div>
   <div className="audio-meter"><div><span>NIVEL DE AUDIO</span><span>{meterStatus.toUpperCase()}</span></div><div className="meter-track" role="meter" aria-label="Nivel de micrófono" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(level)}><span style={{width:`${level}%`}}/></div><small>Medición local del micrófono, no de la señal transmitida.</small></div><div className="setting wake-setting"><div className="setting-icon"><Monitor size={18}/></div><div className="setting-text"><strong>Mantener pantalla activa</strong><small>{wakeEnabled?wakeStatus:'Desactivado'} · mientras la cámara esté activa</small></div><button className={'toggle '+(wakeEnabled?'on':'')} onClick={()=>setWakeEnabled(!wakeEnabled)} aria-label="Mantener pantalla activa" aria-pressed={wakeEnabled}><i/></button></div><button className="quality" onClick={()=>setModal('settings')}><span><Settings2 size={16}/> Ajustes de cámara</span><span><ArrowUpRight size={15} aria-hidden="true"/></span></button><div className="side-foot"><LockKeyhole size={14}/><span>Tu señal, bajo tu control.</span></div></aside></div>
-  <footer><div><span className="footer-mark"><img src="/atelier-mark.svg" alt=""/></span> HECHO PARA CONTAR HISTORIAS <span className="footer-star"><Asterisk size={14} aria-hidden="true"/></span></div><div>ATELIER FIELD <span>·</span> UN PROYECTO DE <a href="https://infinihon.vercel.app/" target="_blank" rel="noreferrer">INFINIHON</a></div></footer></main>
+  </main>
+  <footer className="dash-footer"><span>ATELIER FIELD · HECHO PARA CONTAR HISTORIAS</span><span>UN PROYECTO DE <a href="https://infinihon.vercel.app/" target="_blank" rel="noreferrer">INFINIHON <ArrowUpRight size={11}/></a></span></footer>
+  </div>
   {tourOpen&&<FieldTour onClose={closeTour}/>}
   {error&&!expanded&&<div className="toast"><Info size={17}/>{error}<button onClick={()=>setError('')}><X size={16}/></button></div>}
 

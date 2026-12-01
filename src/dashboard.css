@@ -7,7 +7,7 @@
 .mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11.5px;letter-spacing:.2px}
 
 /* ---------------- Barra lateral ---------------- */
-.dash-side{position:sticky;top:0;height:100vh;width:252px;flex:none;display:flex;flex-direction:column;gap:26px;padding:22px 16px 18px;background:var(--surface);border-right:1px solid var(--line)}
+.dash-side{position:sticky;top:0;height:100vh;width:252px;flex:none;overflow-y:auto;display:flex;flex-direction:column;gap:26px;padding:22px 16px 18px;background:var(--surface);border-right:1px solid var(--line)}
 .dash-brand{display:flex;align-items:center;gap:12px;padding:0 6px;color:#9dab97;font-size:8.5px;font-weight:700;letter-spacing:2px}
 .dash-brand img{width:104px;max-height:42px;object-fit:contain}
 .dash-brand span{border-left:1px solid #3f4a3d;padding-left:12px}

@@ -1,0 +1,49 @@
+/* ATELIER FIELD dentro de la consola.
+   Mismos marcos, hairlines y superficies que /dashboard para que las dos
+   pantallas se lean como una sola aplicación. Solo se retoca el "chrome":
+   la cámara, los controles y los modales no cambian de comportamiento. */
+.app.dash{background:var(--bg)}
+
+/* Enlace de sesión del pie de la barra lateral */
+.field-app a.dash-signout{text-decoration:none;justify-content:flex-start}
+.field-app a.dash-signout:hover{border-color:#4a5c42;color:var(--accent)}
+
+/* Encabezado de la página */
+.field-app .field-content .eyebrow{margin:0 0 11px;font-size:9px;letter-spacing:1.8px;color:#bfe985}
+.field-app .field-content .dash-title h1{font-size:clamp(23px,2.4vw,30px);letter-spacing:-.9px;margin:0 0 7px}
+.field-app .field-content .dash-title p{font-size:12.5px;color:var(--muted)}
+
+/* Marcos de las dos columnas: las mismas tarjetas del panel */
+.field-app .workspace{gap:14px}
+.field-app .camera-card,.field-app .side{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.field-app .camera-top,.field-app .side-heading{border-bottom:1px solid var(--line)}
+.field-app .side-foot{border-top:1px solid var(--line)}
+.field-app .camera-bottom{border-top:1px solid var(--line-soft)}
+.field-app .separator:after{background:var(--line)}
+.field-app .viewfinder{margin:0 10px}
+.field-app .section-number{color:#8da180}
+
+/* Controles internos: mismos grises verdosos del panel */
+.field-app .toggle{background:#3a463a}
+.field-app .toggle.on{background:var(--accent)}
+.field-app .quality{background:var(--surface-2);border-color:var(--line)}
+.field-app .orientation>div{background:#0e1310;border-color:var(--line)}
+.field-app .orientation button.chosen{background:#2f3d2b;color:#d9f5b5}
+.field-app .setting-icon{background:#1d251c;color:#b3c0ae}
+.field-app .note-icon{background:#202b1e;color:#c3ed8a}
+.field-app .connect{background:var(--accent);color:var(--accent-ink)}
+.field-app .connect:hover{background:#dcff9d}
+
+/* Modales y avisos: radio y bordes de la consola */
+.field-app .modal{background:#161d17;border-color:var(--line)}
+.field-app .modal-icon{background:#1f2b1c;color:var(--accent)}
+.field-app .modal input{background:#101610;border-color:var(--line)}
+.field-app .modal-button{background:var(--accent);color:var(--accent-ink)}
+.field-app .modal-button.secondary{background:transparent;border-color:var(--line);color:#c9cfcb}
+.field-app .toast{background:#1b2419;border-color:#3c5231}
+
+/* En pantallas chicas el panel de la cámara ocupa todo el ancho disponible */
+@media(max-width:900px){
+  .field-app .workspace{gap:12px}
+  .field-app .field-content{padding-bottom:26px}
+}
