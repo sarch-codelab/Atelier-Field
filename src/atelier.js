@@ -344,16 +344,60 @@ export function createAtelierLink(options = {}) {
     }
   };
 
+  /**
+   * Sube la calidad del video que viaja a Studio.
+   *
+   * Sin esto el navegador elige un techo de bitrate conservador y puede bajar
+   * la resolución («balanced») ante cualquier pico de CPU o de red: la vista
+   * local se ve nítida y en Studio llega borrosa. Se fija un techo alto —el
+   * control de congestión sigue bajando si la red no da— y se prioriza
+   * conservar la resolución antes que los cuadros.
+   */
+  const tuneVideoSender = async (sender) => {
+    if (!sender || sender.track?.kind !== 'video') return;
+    if (sender.track && 'contentHint' in sender.track) sender.track.contentHint = 'motion';
+
+    // Se intenta primero conservar la resolución. Algunos navegadores rechazan
+    // `degradationPreference` en `setParameters`; en ese caso se reintenta solo
+    // con el techo de bitrate, que es lo que evita el video borroso.
+    const apply = async (degradation) => {
+      const params = sender.getParameters();
+      if (!Array.isArray(params.encodings) || params.encodings.length === 0) {
+        params.encodings = [{}];
+      }
+      if (degradation) params.degradationPreference = degradation;
+      for (const encoding of params.encodings) {
+        encoding.maxBitrate = 8_000_000;
+        encoding.maxFramerate = 30;
+      }
+      await sender.setParameters(params);
+    };
+
+    try {
+      await apply('maintain-resolution');
+    } catch {
+      try {
+        await apply(null);
+      } catch {
+        /* el navegador no permite cambiarlo; la conexión sigue igual */
+      }
+    }
+  };
+
   /** Sincroniza las pistas del stream actual con los emisores del PC. */
   const syncTracks = async () => {
     if (!pc || !localStream) return;
     for (const track of localStream.getTracks()) {
-      const sender = pc.getSenders().find((item) => item.track && item.track.kind === track.kind);
+      let sender = pc.getSenders().find((item) => item.track && item.track.kind === track.kind);
       if (sender) {
         if (sender.track !== track) await sender.replaceTrack(track);
       } else {
-        pc.addTrack(track, localStream);
+        sender = pc.addTrack(track, localStream);
       }
+      // Cada vez que cambia la cámara o el micrófono se vuelve a fijar la
+      // calidad del video: una pista nueva nace con los valores conservadores
+      // del navegador.
+      if (track.kind === 'video') await tuneVideoSender(sender);
     }
   };
 
@@ -388,6 +432,9 @@ export function createAtelierLink(options = {}) {
           emit({ connectedAt: now() });
           setState('conectado', describeConnection());
           startStats();
+          // Algunos navegadores solo aceptan el techo de bitrate después de
+          // negociar; se vuelve a aplicar sin cortar la conexión.
+          for (const sender of pc?.getSenders() || []) void tuneVideoSender(sender);
         } else if (state === 'connecting') {
           setState('conectando', 'negociando con Atelier');
         } else if (state === 'disconnected') {
