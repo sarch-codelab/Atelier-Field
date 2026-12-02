@@ -53,3 +53,7 @@
 .account-actions{display:flex;flex-direction:column;gap:8px}
 .account-logout{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:2px 0;color:#a2b39b;font-size:11px;cursor:pointer}
 .account-logout:hover{color:#d9f3b4}
+
+/* Enlace secundario del bloque de cuenta (nuevo control remoto por cuenta). */
+.account-create{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;font-size:11px;font-weight:700;color:#c9f47d;text-decoration:none}
+.account-create:hover{text-decoration:underline}
