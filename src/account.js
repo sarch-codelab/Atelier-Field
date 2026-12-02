@@ -201,7 +201,11 @@ export function saveApiUrl(value) {
 export async function studioFromRelay({ token, apiUrl, relayUrl } = {}) {
   const base = cleanApiUrl(relayUrl) || cleanApiUrl(apiUrl) || apiBase();
   if (!base) {
-    return { ok: false, error: 'Falta la dirección del servicio de Atelier (https://…).' };
+    return {
+      ok: false,
+      error:
+        'Este sitio no tiene configurada la dirección del servicio de Atelier. Conectate con el código del QR que muestra Studio.',
+    };
   }
   if (!token) return { ok: false, error: 'Iniciá sesión con tu cuenta de Atelier.' };
   const controller = new AbortController();
