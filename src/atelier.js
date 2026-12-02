@@ -17,6 +17,7 @@
  */
 
 import { clearAccount, readAccount } from './account.js';
+import { readInfiniHonSession } from './infinihon.js';
 
 const PROTOCOL_VERSION = 1;
 const MAX_MESSAGE_BYTES = 256 * 1024;
@@ -228,8 +229,18 @@ export function createAtelierLink(options = {}) {
   /** Hello pendiente de enviar (después del `join`, o al reconectar). */
   let pendingHello = null;
 
-  /** Sesión de cuenta guardada en el teléfono, si hay. */
+  /**
+   * Sesión de cuenta guardada en el teléfono, si hay.
+   *
+   * Manda la de InfiniHon: es la misma cuenta que abre Studio y la que el relay
+   * puede validar en el servidor. El acceso viejo por correo y contraseña queda
+   * como respaldo para instalaciones que todavía lo usan.
+   */
   const storedAccountJoin = () => {
+    const oidc = readInfiniHonSession();
+    if (oidc?.accessToken && oidc.profile?.id) {
+      return { token: oidc.accessToken, accountId: oidc.profile.id };
+    }
     const stored = readAccount();
     return stored ? { token: stored.token, accountId: stored.account.id } : null;
   };
@@ -686,7 +697,8 @@ export function createAtelierLink(options = {}) {
      */
     connectAccount({ ws, token, accountId, label = '' }) {
       if (!/^wss?:\/\//i.test(String(ws || ''))) return false;
-      if (!token || !/^[a-f0-9]{6,64}$/i.test(String(accountId || ''))) return false;
+      // El `sub` de InfiniHon es un UUID: se aceptan guiones además de hex.
+      if (!token || !/^[A-Za-z0-9_-]{6,64}$/.test(String(accountId || ''))) return false;
       closedByUser = false;
       writeStoredSession(null);
       room = '';

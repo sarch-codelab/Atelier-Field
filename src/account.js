@@ -179,6 +179,72 @@ export async function studioInfo(session = readAccount()) {
   };
 }
 
+/** Guarda la dirección del servicio para no volver a escribirla. */
+export function saveApiUrl(value) {
+  const clean = cleanApiUrl(value);
+  if (!clean) return false;
+  try {
+    localStorage.setItem(API_KEY, clean);
+  } catch {
+    /* sin persistencia: se usa la del entorno */
+  }
+  return true;
+}
+
+/**
+ * Pregunta al relay, con el access token de la cuenta, dónde entrar.
+ *
+ * Es el camino sin QR: el relay valida el token en el servidor y responde la
+ * sala del Studio de esa cuenta. `online: false` no es un error: la PC está
+ * apagada o sin sesión.
+ */
+export async function studioFromRelay({ token, apiUrl, relayUrl } = {}) {
+  const base = cleanApiUrl(relayUrl) || cleanApiUrl(apiUrl) || apiBase();
+  if (!base) {
+    return { ok: false, error: 'Falta la dirección del servicio de Atelier (https://…).' };
+  }
+  if (!token) return { ok: false, error: 'Iniciá sesión con tu cuenta de Atelier.' };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  let response;
+  try {
+    response = await fetch(`${base}/studios`, {
+      method: 'GET',
+      headers: { authorization: `Bearer ${token}` },
+      signal: controller.signal,
+    });
+  } catch (error) {
+    return {
+      ok: false,
+      error:
+        error?.name === 'AbortError'
+          ? 'El servicio de Atelier no respondió a tiempo.'
+          : 'No se pudo conectar con el servicio de Atelier. Revisá la dirección y tu red.',
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data || data.ok === false) {
+    return {
+      ok: false,
+      error:
+        response.status === 401
+          ? 'Tu sesión venció. Volvé a entrar con tu cuenta de InfiniHon.'
+          : data?.error || `El servicio respondió ${response.status}.`,
+    };
+  }
+  return {
+    ok: true,
+    online: data.online === true,
+    remoteOnline: data.remoteOnline === true,
+    ws: String(data.ws || ''),
+    room: String(data.room || ''),
+    phones: Number(data.phones) || 0,
+    account: data.account || null,
+  };
+}
+
 /** ¿El WebSocket del servicio es seguro? (una página HTTPS no abre ws://). */
 export function isSecureSignal(wsUrl) {
   return /^wss:\/\//i.test(String(wsUrl || ''));
