@@ -144,16 +144,34 @@ El sitio se publica en **https://atelier-graphics.vercel.app** desde la rama `ma
 Pasos que dependen de la cuenta de Google (no se pueden automatizar desde el repositorio):
 
 1. Entrar a [Google Search Console](https://search.google.com/search-console) y agregar la propiedad `atelier-graphics.vercel.app` (o el dominio propio si se configura).
-2. Verificarla por DNS (registro TXT) o subiendo el archivo HTML que entrega Search Console a `public/`.
+2. Verificarla con **Prefijo de la URL** y el método de **archivo HTML**: el archivo de Google ya vive en `public/` (hoy `public/google7a53ed708e5b5174.html`). Si se regenera, se copia el archivo nuevo con su nombre exacto a `public/` y se guarda el anterior o se borra.
 3. Enviar `https://atelier-graphics.vercel.app/sitemap.xml` desde el panel de Sitemaps.
 4. Pedir la indexación de `/` y `/studio` con «Inspeccionar URL» → «Solicitar indexación».
 5. Repetir el envío en [Bing Webmaster Tools](https://www.bing.com/webmasters) si interesa Bing y DuckDuckGo.
 
 Si el sitio cambia de dominio, hay que actualizar las cuatro referencias: `canonical` y `og:url` en `index.html`, `Sitemap:` en `robots.txt`, los `loc` de `sitemap.xml` y `SITE_URL` en `src/seo.js`.
 
+## Descarga de Atelier Studio
+
+La página `/studio` ofrece el instalador de Windows que se publica como release en [`sarch-codelab/Atelier-Studio`](https://github.com/sarch-codelab/Atelier-Studio/releases). El enlace se arma con las constantes del principio de `src/Studio.jsx`:
+
+```js
+const VERSION = '1.3.0';
+const SIZE = '132,8 MB';
+const SHA256 = '30035AB1…';
+```
+
+Cuando salga una versión nueva hay que actualizar tres cosas, en el mismo commit:
+
+1. `VERSION`, `SIZE` y `SHA256` en `src/Studio.jsx` (el SHA-256 viene en la nota del release).
+2. El nodo `SoftwareApplication` de Atelier Studio en `index.html`: `softwareVersion`, `downloadUrl` y `fileSize` (en bytes, tal como lo informa la API de GitHub).
+3. Nada más: la URL del `downloadUrl` y la de la nota de la versión se derivan de `VERSION`.
+
+Si el release tarda en propagarse, el botón responderá 404 hasta que GitHub lo publique; conviene subir el sitio después de publicar el release.
+
 ## Parte de Atelier Graphics
 
-- **Atelier Studio:** producción y recepción desde la computadora. [Repositorio](https://github.com/sarch-codelab/Atelier)
+- **Atelier Studio:** producción y recepción desde la computadora. [Descargar](https://atelier-graphics.vercel.app/studio#descargar) · [Repositorio](https://github.com/sarch-codelab/Atelier-Studio)
 - **Atelier Field:** cámara y audio desde el teléfono. [Abrir Field](https://atelier-graphics.vercel.app/field)
 - **InfiniHon Corp.:** empresa detrás del proyecto. [Conocer InfiniHon](https://infinihon.vercel.app/)
 
