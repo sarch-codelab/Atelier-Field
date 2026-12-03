@@ -20,7 +20,7 @@ const features = [
 export default function Studio() {
   useEffect(() => {
     applySeo({
-      title: 'Atelier Studio — producción en vivo | Atelier Graphics',
+      title: 'Atelier Studio — descargar para Windows | Atelier Graphics',
       description:
         'Descargá Atelier Studio 1.3.0 gratis para Windows 10 y 11: escenas y fuentes, mezcla de audio, tanda automática y una cámara más desde el teléfono con Atelier Field.',
       path: '/studio',
