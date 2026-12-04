@@ -6,9 +6,10 @@
  * devuelve la sala privada del estudio y la URL `wss://` a la que hay que
  * entrar, así no hace falta escribir códigos ni direcciones en campo.
  *
- * Lo que se guarda en el teléfono es solo `{token, account, apiUrl}` en
- * `localStorage`: el token se puede revocar desde la cuenta y no da acceso a
- * otras cuentas. Nada de contraseñas.
+ * La sesión de InfiniHon vive en su propio módulo (`infinihon.js`). Acá solo
+ * queda la dirección del servicio y, de versiones anteriores, la sesión por
+ * correo que ya no se puede crear: se lee para no expulsar a quien todavía la
+ * tenga. Field nunca pide ni guarda contraseñas.
  */
 
 const SESSION_KEY = 'atelier.account.v1';
@@ -52,7 +53,11 @@ function readRaw(key) {
   }
 }
 
-/** Sesión guardada: `{ token, account:{id,email,name}, apiUrl }` o null. */
+/**
+ * Sesión guardada por versiones anteriores de Field (acceso por correo que ya
+ * no existe): `{ token, account:{id,email,name}, apiUrl }` o null. Solo se lee
+ * para no expulsar a quien todavía la tenga; ya no hay forma de crear una.
+ */
 export function readAccount() {
   try {
     const raw = readRaw(SESSION_KEY);
@@ -71,16 +76,6 @@ export function readAccount() {
   } catch {
     return null;
   }
-}
-
-function saveAccount(session) {
-  try {
-    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    if (session.apiUrl) localStorage.setItem(API_KEY, session.apiUrl);
-  } catch {
-    /* sin persistencia: la sesión vive hasta cerrar la pestaña */
-  }
-  return session;
 }
 
 export function clearAccount() {
@@ -133,38 +128,6 @@ async function request(pathname, { method = 'POST', body, token, apiUrl } = {}) 
     return { ok: false, error: data?.error || `El servicio respondió ${response.status}.` };
   }
   return { ok: true, data };
-}
-
-export async function login({ email, password, apiUrl }) {
-  const result = await request('/api/accounts/login', {
-    body: { email: String(email || '').trim(), password: String(password || '') },
-    apiUrl,
-  });
-  if (!result.ok) return result;
-  const session = saveAccount({
-    token: result.data.token,
-    account: result.data.account,
-    apiUrl: cleanApiUrl(apiUrl) || apiBase(),
-  });
-  return { ok: true, session };
-}
-
-export async function register({ email, password, name, apiUrl }) {
-  const result = await request('/api/accounts/register', {
-    body: {
-      email: String(email || '').trim(),
-      password: String(password || ''),
-      name: String(name || '').trim(),
-    },
-    apiUrl,
-  });
-  if (!result.ok) return result;
-  const session = saveAccount({
-    token: result.data.token,
-    account: result.data.account,
-    apiUrl: cleanApiUrl(apiUrl) || apiBase(),
-  });
-  return { ok: true, session };
 }
 
 /**

@@ -9,9 +9,10 @@ import { clearAccount } from './account.js';
  * entrar al estudio. Sin sesión no dibuja nada: el acceso se resuelve en
  * `/auth` y Field nunca pide ni guarda credenciales en el teléfono.
  *
- * La cuenta de InfiniHon es la misma que abre Studio y la que valida el relay,
- * así que se muestra primero. La sesión anterior por correo sigue funcionando
- * como respaldo para instalaciones que ya la tenían guardada.
+ * La única cuenta es la de InfiniHon: la misma que abre Studio y la que valida
+ * el relay. El acceso por correo ya no existe en Field; la rama de abajo solo
+ * dibuja una sesión guardada por una versión anterior, para no expulsar a quien
+ * todavía la tenga.
  *
  * La dirección del servicio no se pide acá: sale de `VITE_ATELIER_API` (la
  * configura el equipo que publica el sitio) y, si alguien necesita una

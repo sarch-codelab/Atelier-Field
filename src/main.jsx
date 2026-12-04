@@ -56,8 +56,8 @@ function App(){
  const profile=oidcAccount?.profile||null;
  const accountEmail=profile?.email||account?.account?.email||'';
  const accountName=profile?.name||account?.account?.name||'';
- // Cerrar sesión borra las dos formas de cuenta: la nueva (InfiniHon) y la
- // anterior (correo), para no dejar una sesión colgada.
+ // Cerrar sesión borra la cuenta de InfiniHon y cualquier sesión vieja que
+ // haya quedado guardada, para no dejar una sesión colgada.
  const signOut=()=>{clearAccount();clearInfiniHonSession();setAccount(null)};
  const [accountBusy,setAccountBusy]=useState(false);
  const atelier=useRef(null);
@@ -95,7 +95,8 @@ function App(){
   setAccountBusy(true);setError('');
   try{
    // Con cuenta de InfiniHon el relay resuelve la sala del Studio: no hay
-   // código ni QR que copiar. El camino viejo (correo y contraseña) sigue.
+   // código ni QR que copiar. Field no pide correo ni contraseña; si aparece
+   // una sesión vieja guardada, se consulta con ella y listo.
    const studio=oidcSession
     ? await studioFromRelay({token:oidcSession.accessToken})
     : await studioInfo(session);
