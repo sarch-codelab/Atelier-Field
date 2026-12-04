@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, LockKeyhole, Sparkles } from 'lucide-react';
 import './auth.css';
-import { apiBase, clearAccount, login as accountLogin, readAccount } from './account.js';
 import { clearInfiniHonSession, readInfiniHonSession, startInfiniHonLogin } from './infinihon.js';
 import useRedirectGuard from './useRedirectGuard.js';
 import { applySeo } from './seo.js';
@@ -9,20 +8,14 @@ import { applySeo } from './seo.js';
 /**
  * Una sola cuenta para Atelier Studio y Atelier Field.
  *
- * La cuenta vive en el servicio de Atelier (el mismo relay que conecta el
- * estudio con el teléfono). Al iniciar sesión acá, Field ya puede entrar al
- * estudio desde cualquier red sin escribir códigos.
+ * El único acceso es InfiniHon: la cuenta se crea en su sitio y acá solo se
+ * pide el consentimiento. No hay formulario de correo y contraseña porque no
+ * existe un servicio de cuentas de Atelier que valide esa contraseña, y no se
+ * pide una credencial que nadie va a poder comprobar.
  */
 export default function Auth() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  // El servicio viene del build (VITE_ATELIER_API) o de la última dirección
-  // usada en este dispositivo: no se pide en el formulario.
-  const apiUrl = apiBase();
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [session, setSession] = useState(() => readAccount());
-  const [infinihonSession, setInfinihonSession] = useState(() => readInfiniHonSession());
+  const [infinihonSession, setInfiniHonSession] = useState(() => readInfiniHonSession());
   const [infinihonBusy, setInfiniHonBusy] = useState(false);
   const [infinihonNotice, setInfiniHonNotice] = useState('');
   // Si el acceso con InfiniHon se cancela (o la navegación no llega a ocurrir),
@@ -39,7 +32,7 @@ export default function Auth() {
   useEffect(() => {
     applySeo({
       title: 'Tu cuenta — Atelier Graphics',
-      description: 'Entrá a tu cuenta de Atelier Graphics con InfiniHon o con tu correo, y conectá Field con Studio.',
+      description: 'Entrá a tu cuenta de Atelier Graphics con InfiniHon y conectá Field con Studio.',
       path: '/auth',
       noindex: true,
     });
@@ -47,21 +40,10 @@ export default function Auth() {
     if (queryError) setError(queryError);
   }, []);
 
-  const submit = async (event) => {
-    event.preventDefault();
+  const signOut = () => {
+    clearInfiniHonSession();
+    setInfiniHonSession(null);
     setError('');
-    setBusy(true);
-    try {
-      const result = await accountLogin({ email, password, apiUrl });
-      if (!result.ok) {
-        setError(result.error || 'No se pudo completar el acceso.');
-        return;
-      }
-      setPassword('');
-      setSession(result.session);
-    } finally {
-      setBusy(false);
-    }
   };
 
   return (
@@ -79,64 +61,33 @@ export default function Auth() {
         <section className="auth-panel" aria-labelledby="auth-title">
           <div className="auth-panel-inner">
             <div className="auth-label">
-              <span /> {session ? 'SESIÓN INICIADA' : 'BIENVENIDO A ATELIER'}
+              <span /> {infinihonSession ? 'SESIÓN INICIADA' : 'BIENVENIDO A ATELIER'}
             </div>
-            {session ? (
+            {infinihonSession ? (
               <>
                 <h2 id="auth-title">
                   Todo listo
                   <span>.</span>
                 </h2>
                 <p className="auth-intro">
-                  Estás como <strong>{session.account.email}</strong>. Abrí Field y conectá tu cámara: tu Studio
-                  aparece si está abierto con esta misma cuenta.
+                  Estás como <strong>{infinihonSession.profile.email}</strong>. Abrí Field y conectá tu cámara: tu
+                  Studio aparece si está abierto con esta misma cuenta.
                 </p>
-                <div className="auth-session">
+                <div className="auth-session" style={{ gridTemplateColumns: '1fr' }}>
                   <div>
-                    <span>CUENTA</span>
-                    <strong>{session.account.name || session.account.email}</strong>
+                    <span>INFINIHON</span>
+                    <strong>{infinihonSession.profile.email}</strong>
                   </div>
-                  <div>
-                    <span>ESTUDIO</span>
-                    <strong>{session.account.id}</strong>
-                  </div>
-                  {infinihonSession && (
-                    <div>
-                      <span>INFINIHON</span>
-                      <strong>{infinihonSession.profile.email}</strong>
-                    </div>
-                  )}
                 </div>
                 <a className="auth-login active" href="/field">
                   Abrir Atelier Field <ArrowRight size={18} />
                 </a>
                 <a className="auth-preview-link" href="/dashboard">
-                  Ver el panel del estudio <ArrowUpRight size={12} />
+                  Ver el panel del studio <ArrowUpRight size={12} />
                 </a>
-                <button
-                  className="auth-switch"
-                  type="button"
-                  onClick={() => {
-                    clearAccount();
-                    setSession(null);
-                    setMode('login');
-                  }}
-                >
+                <button className="auth-switch" type="button" onClick={signOut}>
                   Usar otra cuenta
                 </button>
-                {infinihonSession && (
-                  <button
-                    className="auth-switch"
-                    type="button"
-                    style={{ marginLeft: 16 }}
-                    onClick={() => {
-                      clearInfiniHonSession();
-                      setInfinihonSession(null);
-                    }}
-                  >
-                    Desconectar InfiniHon
-                  </button>
-                )}
               </>
             ) : (
               <>
@@ -145,92 +96,41 @@ export default function Auth() {
                   <br />
                   comienza aquí<span>.</span>
                 </h2>
-                {infinihonSession ? (
-                  <div className="auth-session" style={{ marginBottom: 16 }}>
-                    <div>
-                      <span>INFINIHON</span>
-                      <strong>{infinihonSession.profile.email}</strong>
-                    </div>
-                    <button
-                      className="auth-switch"
-                      type="button"
-                      style={{ marginTop: 6 }}
-                      onClick={() => {
-                        clearInfiniHonSession();
-                        setInfinihonSession(null);
-                      }}
-                    >
-                      Desconectar InfiniHon
-                    </button>
+                <button
+                  type="button"
+                  className="auth-login active"
+                  disabled={infinihonBusy}
+                  onClick={async () => {
+                    setError('');
+                    setInfiniHonNotice('');
+                    infinihonPending.current = true;
+                    setInfiniHonBusy(true);
+                    infinihonRedirect.arm();
+                    const result = await startInfiniHonLogin({ returnTo: '/auth' });
+                    if (!result.ok) {
+                      infinihonPending.current = false;
+                      infinihonRedirect.cancel();
+                      setInfiniHonBusy(false);
+                      setError(result.error);
+                    }
+                  }}
+                >
+                  <span className="auth-login-label">
+                    <span className="auth-infinihon-mark" aria-hidden="true" />
+                    {infinihonBusy ? 'Redirigiendo a InfiniHon…' : 'Continuar con InfiniHon'}
+                  </span>
+                  <ArrowRight size={18} />
+                </button>
+                {error && (
+                  <div className="auth-error" role="alert">
+                    {error}
                   </div>
-                ) : (
-                  <button
-                    type="button"
-                    className="auth-login active"
-                    disabled={infinihonBusy}
-                    onClick={async () => {
-                      setError('');
-                      setInfiniHonNotice('');
-                      infinihonPending.current = true;
-                      setInfiniHonBusy(true);
-                      infinihonRedirect.arm();
-                      const result = await startInfiniHonLogin({ returnTo: '/auth' });
-                      if (!result.ok) {
-                        infinihonPending.current = false;
-                        infinihonRedirect.cancel();
-                        setInfiniHonBusy(false);
-                        setError(result.error);
-                      }
-                    }}
-                  >
-                    <span className="auth-login-label">
-                      <span className="auth-infinihon-mark" aria-hidden="true" />
-                      {infinihonBusy ? 'Redirigiendo a InfiniHon…' : 'Continuar con InfiniHon'}
-                    </span>
-                    <ArrowRight size={18} />
-                  </button>
                 )}
                 {infinihonNotice && !infinihonBusy && (
                   <p className="auth-infinihon-notice" role="status">
                     {infinihonNotice}
                   </p>
                 )}
-                <p className="auth-note auth-note-center">
-                  o entrá con tu correo
-                </p>
-                <form className="auth-form" onSubmit={submit}>
-                  <label>
-                    <span>CORREO</span>
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      autoComplete="email"
-                      placeholder="tu@correo.com"
-                      required
-                    />
-                  </label>
-                  <label>
-                    <span>CONTRASEÑA</span>
-                    <input
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      autoComplete="current-password"
-                      minLength={8}
-                      required
-                    />
-                  </label>
-                  {error && (
-                    <div className="auth-error" role="alert">
-                      {error}
-                    </div>
-                  )}
-                  <button className="auth-login active" type="submit" disabled={busy}>
-                    {busy ? 'Conectando…' : 'Entrar a Atelier'}
-                    <ArrowRight size={18} />
-                  </button>
-                </form>
                 <p className="auth-note">
                   ¿Todavía no tenés cuenta? Se crea en{' '}
                   <a
@@ -258,7 +158,7 @@ export default function Auth() {
             </div>
             <div className="auth-secure">
               <LockKeyhole size={15} />
-              <span>La contraseña viaja solo al servicio de tu estudio y nunca se guarda en este dispositivo.</span>
+              <span>La contraseña la escribís en InfiniHon: ATELIER no la recibe ni la guarda.</span>
             </div>
           </div>
         </section>
