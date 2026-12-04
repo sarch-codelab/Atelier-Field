@@ -249,10 +249,9 @@ export default function Docs() {
                 son pocos KB por sesión; el costo real es el video que pasa por TURN. La app enciende el servicio solo
                 cuando el operador lo activa.
               </p>
-              <p className="docs-callout">
-                Con la cuenta de InfiniHon, Field pide al relay la sala del estudio y no hay códigos que copiar. Eso
-                requiere que el servicio esté configurado en el sitio; mientras no lo esté, el camino es el QR o el
-                código.
+              <p className="docs-note">
+                El servicio se configura una vez, en el sitio y en el servidor: no es algo que el operador tenga que
+                tocar en cada emisión.
               </p>
             </section>
 
