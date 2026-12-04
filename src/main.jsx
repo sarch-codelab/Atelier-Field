@@ -7,6 +7,7 @@ import './field-shell.css';
 import { createAtelierLink, parsePairingHash } from './atelier.js';
 import Landing from './Landing.jsx';
 import Studio from './Studio.jsx';
+import Docs from './Docs.jsx';
 import Auth from './Auth.jsx';
 import Dashboard from './Dashboard.jsx';
 import AuthCallback from './AuthCallback.jsx';
@@ -220,6 +221,7 @@ createRoot(document.getElementById('root')).render(
     : isAuth ? <Auth/>
     : isDashboard ? <Dashboard/>
     : currentPath === '/studio' ? <Studio/>
+    : currentPath === '/documentacion' ? <Docs/>
     : currentPath === '/' ? <Landing/>
     : <NotFound/>
 );
