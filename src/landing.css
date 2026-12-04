@@ -22,3 +22,6 @@
 .compare-list small{grid-column:3;color:#8e9c8b;font-size:11px;line-height:1.65}
 .compare-note{margin:20px 0 0;color:#7f8d7b;font-size:10px;line-height:1.7;max-width:520px}
 @media(max-width:760px){.compare{padding:75px 20px}.compare-inner{grid-template-columns:1fr;gap:32px}.compare-copy>p{font-size:13px}.compare-list strong{font-size:12px}}
+
+.landing-footer .landing-foot-links{display:flex;align-items:center;gap:20px;flex-wrap:wrap;color:#81907e}
+@media(max-width:760px){.landing-footer .landing-foot-links{gap:14px}}
