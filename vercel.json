@@ -1,10 +1,45 @@
 {
   "rewrites": [
-    { "source": "/studio", "destination": "/index.html" },
-    { "source": "/documentacion", "destination": "/index.html" },
-    { "source": "/field", "destination": "/index.html" },
-    { "source": "/auth", "destination": "/index.html" },
-    { "source": "/auth/callback", "destination": "/index.html" },
-    { "source": "/dashboard", "destination": "/index.html" }
+    {
+      "source": "/studio",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/documentacion",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/field",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/auth",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/auth/callback",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/docs",
+      "destination": "/documentacion",
+      "permanent": true
+    },
+    {
+      "source": "/documentation",
+      "destination": "/documentacion",
+      "permanent": true
+    },
+    {
+      "source": "/documentacion/",
+      "destination": "/documentacion",
+      "permanent": true
+    }
   ]
 }
