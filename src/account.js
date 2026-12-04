@@ -11,15 +11,13 @@
  * pide ni guarda contraseñas.
  */
 
-const API_KEY = 'atelier.api.v1';
-
 /**
  * Servicio público de Atelier (el mismo relay que trae el Studio embebido).
  *
  * Sin esto el sitio publicado dependía de `VITE_ATELIER_API` y, si la variable
  * no estaba cargada al compilar, cualquier acceso terminaba en «Falta la
- * dirección del servicio» sin haber hablado con nadie. `VITE_ATELIER_API` y la
- * dirección guardada (por ejemplo la de un QR) siguen teniendo prioridad.
+ * dirección del servicio» sin haber hablado con nadie. La variable sigue
+ * teniendo prioridad cuando está definida.
  */
 const DEFAULT_API_URL = 'https://atelier-relay.onrender.com';
 
@@ -36,25 +34,16 @@ export function cleanApiUrl(value) {
   return '';
 }
 
-/** Base del servicio: `VITE_ATELIER_API` o la última dirección usada. */
+/** Base del servicio: `VITE_ATELIER_API` si está cargada al compilar. */
 export function apiBase() {
   const fromEnv = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_ATELIER_API : '';
-  const stored = readRaw(API_KEY) || '';
-  return cleanApiUrl(fromEnv || stored || DEFAULT_API_URL);
-}
-
-function readRaw(key) {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
+  return cleanApiUrl(fromEnv) || DEFAULT_API_URL;
 }
 
 /**
  * Sesión que usan las pantallas, armada a partir de la cuenta de InfiniHon:
  * `{ token, account:{id,email,name}, apiUrl }` o null. La sala la resuelve el
- * relay con el token, así que la dirección sale del build o de la última usada.
+ * relay con el token, así que la dirección sale del build.
  */
 export function sessionFromInfiniHon(oidc) {
   if (!oidc?.accessToken || !oidc.profile?.id) return null;
@@ -76,15 +65,8 @@ export function sessionFromInfiniHon(oidc) {
  * sala del Studio de esa cuenta. `online: false` no es un error: la PC está
  * apagada o sin sesión.
  */
-export async function studioFromRelay({ token, apiUrl, relayUrl } = {}) {
-  const base = cleanApiUrl(relayUrl) || cleanApiUrl(apiUrl) || apiBase();
-  if (!base) {
-    return {
-      ok: false,
-      error:
-        'Este sitio no tiene configurada la dirección del servicio de Atelier. Conectate con el código del QR que muestra Studio.',
-    };
-  }
+export async function studioFromRelay({ token, apiUrl } = {}) {
+  const base = cleanApiUrl(apiUrl) || apiBase();
   if (!token) return { ok: false, error: 'Iniciá sesión con tu cuenta de Atelier.' };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);

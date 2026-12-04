@@ -9,9 +9,8 @@ import { applySeo } from './seo.js';
  * Una sola cuenta para Atelier Studio y Atelier Field.
  *
  * El único acceso es InfiniHon: la cuenta se crea en su sitio y acá solo se
- * pide el consentimiento. No hay formulario de correo y contraseña porque no
- * existe un servicio de cuentas de Atelier que valide esa contraseña, y no se
- * pide una credencial que nadie va a poder comprobar.
+ * pide el consentimiento. ATELIER nunca recibe la credencial, así que no pide
+ * una que nadie podría comprobar.
  */
 export default function Auth() {
   const [error, setError] = useState('');

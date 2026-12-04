@@ -220,7 +220,7 @@ export default function Dashboard() {
       },
       {
         label: 'Servicio configurado',
-        detail: serviceUrl ? hostOf(serviceUrl) : 'Falta VITE_ATELIER_API',
+        detail: hostOf(serviceUrl),
         ok: Boolean(serviceUrl),
       },
       {

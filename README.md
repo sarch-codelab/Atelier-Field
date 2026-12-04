@@ -123,9 +123,9 @@ El identificador técnico histórico `atelier-phone` puede aparecer en el códig
 
 ## Cuenta de Atelier
 
-`/auth` inicia sesión contra el **servicio de Atelier** que despliegue el canal (el mismo relay de señalización). La cuenta es compartida con Atelier Studio: al iniciar sesión en las dos puntas, el estudio y el teléfono se encuentran en una sala privada y Field se conecta sin códigos.
+`/auth` inicia sesión con **InfiniHon**, el proveedor de cuentas que comparten Field y Studio. Al iniciar sesión en las dos puntas, el estudio y el teléfono se encuentran en una sala privada y Field se conecta sin códigos.
 
-La dirección del servicio se configura con `VITE_ATELIER_API` al compilar (o queda la última usada en el dispositivo; si no hay ninguna, se usa el relay público `https://atelier-relay.onrender.com`, el mismo que trae Studio). No se pide ni en `/auth` ni en el bloque de cuenta de Field. Este sitio no da de alta cuentas: se crean en [InfiniHon](https://infinihon.vercel.app/auth/register) y desde ahí se vuelve a iniciar sesión acá, que es el único acceso. La credencial se escribe en InfiniHon y ATELIER no la recibe; el token de sesión sí queda en `localStorage` para no volver a pasar por el consentimiento en cada visita.
+La dirección del servicio se configura con `VITE_ATELIER_API` al compilar; si no está definida se usa el relay público `https://atelier-relay.onrender.com`, el mismo que trae Studio. No se pide ni en `/auth` ni en el bloque de cuenta de Field. Este sitio no da de alta cuentas: se crean en [InfiniHon](https://infinihon.vercel.app/auth/register) y desde ahí se vuelve a iniciar sesión acá, que es el único acceso. La credencial se escribe en InfiniHon y ATELIER no la recibe; el token de sesión sí queda en `localStorage` para no volver a pasar por el consentimiento en cada visita.
 
 ## Panel del estudio
 

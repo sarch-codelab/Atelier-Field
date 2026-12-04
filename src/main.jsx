@@ -101,16 +101,15 @@ function App(){
    else setModal('');
   }finally{setAccountBusy(false)}
  };
- const connectPanel=<><div className="modal-icon"><Link2 size={22}/></div><div className="eyebrow">ATELIER STUDIO + FIELD</div><h2>Conecta tu estudio</h2><AccountConnect oidc={oidcAccount} busy={accountBusy} onConnect={connectWithAccount}/>{pairing?<><p>El QR de Atelier ya está cargado{pairing.label?` para «${pairing.label}»`:''}. Confirma para enviar tu cámara al estudio.</p><label>Servicio de Atelier</label><input value={pairing.ws} readOnly/><label>Código</label><input value={pairing.code.replace(/(.{4})/g,'$1-').replace(/-$/,'')} readOnly/><button className="modal-button" onClick={()=>{const ok=atelier.current?.connectWith(pairing);if(!ok)setPairingError('No se pudo iniciar la conexión.');else setModal('')}}>Conectar ahora</button><div className="modal-tip"><Wifi size={16}/> La vinculación es de un solo uso: si vence, pide otro código en Atelier.</div></>:<><p>Escanea el QR que muestra Atelier o escribe el código de 8 caracteres y la dirección del servicio.</p><label>Código de Atelier</label><input value={manualCode} onChange={e=>setManualCode(e.target.value)} placeholder="ABCD-EFGH" autoCapitalize="characters" autoCorrect="off" spellCheck={false}/><label>Servicio de señalización</label><input value={manualWs} onChange={e=>setManualWs(e.target.value)} placeholder="wss://senales.midominio.com/signal" autoCapitalize="none" autoCorrect="off" spellCheck={false}/><button className="modal-button" onClick={()=>{const ok=atelier.current?.pairWithCode(manualCode,manualWs);if(!ok)setPairingError('Revisa el código (8 caracteres) y la dirección wss://.');else setModal('')}}>Conectar con código</button><div className="modal-tip"><Wifi size={16}/> La dirección wss:// viene en el QR. Fuera de la red local también hace falta TURN.</div></>}{pairingError&&<div className="modal-tip error"><Info size={16}/> {pairingError}</div>}{link?.lastError&&<div className="modal-tip error"><Info size={16}/> {link.lastError.message}</div>}<button className="modal-button secondary" onClick={()=>setModal('')}>Cerrar</button></>;
+ const connectPanel=<><div className="modal-icon"><Link2 size={22}/></div><div className="eyebrow">ATELIER STUDIO + FIELD</div><h2>Conecta tu estudio</h2><AccountConnect/>{pairing?<><p>El QR de Atelier ya está cargado{pairing.label?` para «${pairing.label}»`:''}. Confirma para enviar tu cámara al estudio.</p><label>Servicio de Atelier</label><input value={pairing.ws} readOnly/><label>Código</label><input value={pairing.code.replace(/(.{4})/g,'$1-').replace(/-$/,'')} readOnly/><button className="modal-button" onClick={()=>{const ok=atelier.current?.connectWith(pairing);if(!ok)setPairingError('No se pudo iniciar la conexión.');else setModal('')}}>Conectar ahora</button><div className="modal-tip"><Wifi size={16}/> La vinculación es de un solo uso: si vence, pide otro código en Atelier.</div></>:<><p>Escanea el QR que muestra Atelier o escribe el código de 8 caracteres y la dirección del servicio.</p><label>Código de Atelier</label><input value={manualCode} onChange={e=>setManualCode(e.target.value)} placeholder="ABCD-EFGH" autoCapitalize="characters" autoCorrect="off" spellCheck={false}/><label>Servicio de señalización</label><input value={manualWs} onChange={e=>setManualWs(e.target.value)} placeholder="wss://senales.midominio.com/signal" autoCapitalize="none" autoCorrect="off" spellCheck={false}/><button className="modal-button" onClick={()=>{const ok=atelier.current?.pairWithCode(manualCode,manualWs);if(!ok)setPairingError('Revisa el código (8 caracteres) y la dirección wss://.');else setModal('')}}>Conectar con código</button><div className="modal-tip"><Wifi size={16}/> La dirección wss:// viene en el QR. Fuera de la red local también hace falta TURN.</div></>}{pairingError&&<div className="modal-tip error"><Info size={16}/> {pairingError}</div>}{link?.lastError&&<div className="modal-tip error"><Info size={16}/> {link.lastError.message}</div>}<button className="modal-button secondary" onClick={()=>setModal('')}>Cerrar</button></>;
  // Abre el panel y, si hace falta, entra a la sala de control de la cuenta.
  const openRemote=async()=>{
   setModal('remote');
   if(remoteCtl.current) return;
-  const oidc=oidcAccount;
-  if(!oidc){setError('Iniciá sesión con tu cuenta para controlar el estudio.');return}
+  if(!oidcAccount){setError('Iniciá sesión con tu cuenta para controlar el estudio.');return}
   setRemote({status:'conectando',state:{}});
   try{
-   const studio=await studioFromRelay({token:oidc.accessToken});
+   const studio=await studioFromRelay({token:oidcAccount.accessToken});
    if(!studio.ok){setError(studio.error||'No se pudo consultar tu cuenta.');return}
    if(!studio.ws){setError('El servicio de Atelier no respondió.');return}
    if(!studio.remoteOnline){
@@ -118,7 +117,7 @@ function App(){
     setError('El control remoto del estudio no está encendido. Se prende solo al iniciar sesión en Studio; revisá Ajustes → Proyecto.');
     return;
    }
-   const ctl=createRemoteControl({wsUrl:studio.ws,token:oidc.accessToken,onError:(text)=>setError(text)});
+   const ctl=createRemoteControl({wsUrl:studio.ws,token:oidcAccount.accessToken,onError:(text)=>setError(text)});
    remoteCtl.current=ctl;
    ctl.subscribe(setRemote);
   }catch{setError('No se pudo abrir el control remoto.')}

@@ -50,9 +50,6 @@
 .account-who small{display:block;font-size:11px;color:#9db096;margin-top:2px;word-break:break-all}
 .account-note{display:flex;align-items:flex-start;gap:7px;margin:0;font-size:11px;line-height:1.55;color:#9db096}
 .account-note svg{flex:0 0 auto;margin-top:1px;color:#a9cf83}
-.account-actions{display:flex;flex-direction:column;gap:8px}
-.account-logout{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:2px 0;color:#a2b39b;font-size:11px;cursor:pointer}
-.account-logout:hover{color:#d9f3b4}
 
 /* Enlace secundario del bloque de cuenta (nuevo control remoto por cuenta). */
 .account-create{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;font-size:11px;font-weight:700;color:#c9f47d;text-decoration:none}
