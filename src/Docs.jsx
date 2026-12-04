@@ -12,10 +12,13 @@ const sections = [
   ['requisitos', 'Requisitos'],
   ['instalacion', 'Instalar Studio'],
   ['primeros-pasos', 'Primeros pasos'],
+  ['perfiles', 'Perfiles de salida'],
   ['atajos', 'Atajos'],
   ['field', 'Atelier Field'],
-  ['red', 'Desde otra red'],
+  ['cuentas', 'Cuentas y vinculación'],
+  ['red', 'Señalización y relay'],
   ['control-remoto', 'Control remoto'],
+  ['asrun', 'Registro de emisión'],
   ['limites', 'Limitaciones'],
   ['faq', 'Preguntas frecuentes'],
   ['seguir', 'Dónde seguir'],
@@ -170,6 +173,30 @@ export default function Docs() {
               </ol>
             </section>
 
+            <section id="perfiles">
+              <h2>Perfiles de salida</h2>
+              <p>
+                Tres perfiles fijos. La composición se hace en Canvas 2D, así que no hace falta tarjeta de video
+                dedicada, y las fuentes que no están al aire no abren decodificador.
+              </p>
+              <div className="docs-table-wrap">
+                <table className="docs-table">
+                  <thead>
+                    <tr><th>Perfil</th><th>Resolución</th><th>Cuadros</th><th>RAM sugerida</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Legado</td><td>854 × 480</td><td>24 fps</td><td>4 GB</td></tr>
+                    <tr><td>Estándar</td><td>1280 × 720</td><td>30 fps</td><td>8 GB</td></tr>
+                    <tr><td>Alta definición</td><td>1920 × 1080</td><td>30 fps</td><td>8 GB</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p className="docs-callout">
+                El encoder se elige entre NVENC, Quick Sync, AMF y libx264, y se puede forzar CBR estable. Si la PC no
+                tiene GPU compatible, libx264 graba igual: simplemente gasta más CPU.
+              </p>
+            </section>
+
             <section id="atajos">
               <h2>Atajos del operador</h2>
               <div className="docs-keys">
@@ -194,12 +221,33 @@ export default function Docs() {
               <a className="docs-link" href="/field">Abrir Atelier Field <ArrowUpRight size={13} /></a>
             </section>
 
+            <section id="cuentas">
+              <h2>Cuentas y vinculación</h2>
+              <p>
+                El código de 8 caracteres lo valida la PC, es de un solo uso y no lo reemplaza ninguna sala: entrar a
+                una sala de señalización no prueba quién es el teléfono. El código es la segunda barrera y sigue
+                existiendo para el camino por QR y para la red local.
+              </p>
+              <p>
+                Con la misma cuenta de InfiniHon en las dos puntas, Field pide al relay la sala del estudio con su
+                token y entra sin códigos; la PC comprueba que el canal sea de su cuenta antes de enlazar. Ese camino
+                necesita dos cosas que se configuran una vez: el relay desplegado y la dirección del servicio en el
+                sitio.
+              </p>
+            </section>
+
             <section id="red">
-              <h2>Conectar desde otra red</h2>
+              <h2>Señalización y relay</h2>
               <p>
                 En la misma red Wi-Fi alcanza con la página que sirve Studio. Para un reportero en la calle hace falta un
-                servicio de señalización por WSS y un servidor TURN: sin ellos, la conexión no atraviesa la red del
-                operador móvil. Los pasos para desplegarlo están en la documentación técnica.
+                servicio de señalización por WSS y un servidor TURN con puertos UDP abiertos: sin ellos, la conexión no
+                atraviesa la red del operador móvil.
+              </p>
+              <p>
+                No puede vivir en Vercel: las funciones serverless no mantienen WebSockets abiertos y TURN necesita UDP.
+                Un VPS de 2 vCPU y 2 GB —unos USD 6 al mes— alcanza para decenas de teléfonos, porque la señalización
+                son pocos KB por sesión; el costo real es el video que pasa por TURN. La app enciende el servicio solo
+                cuando el operador lo activa.
               </p>
               <p className="docs-callout">
                 Con la cuenta de InfiniHon, Field pide al relay la sala del estudio y no hay códigos que copiar. Eso
@@ -215,6 +263,15 @@ export default function Docs() {
                 empezar y detener la grabación, cambiar de escena, lanzar o cortar la tanda y detener la transmisión, con
                 estado y tiempo en vivo. La página la sirve la propia app: funciona con la PC y el teléfono en la misma
                 red, y Windows puede pedir permiso de firewall la primera vez.
+              </p>
+            </section>
+
+            <section id="asrun">
+              <h2>Registro de emisión</h2>
+              <p>
+                Studio escribe un CSV diario con lo que pasó al aire: cambios de escena, entrada y salida de tandas,
+                spots emitidos, grabaciones, transmisiones y cortes inesperados. Sirve para facturar emisión y para
+                reconstruir qué se emitió a qué hora, sin depender de la memoria de quien estaba en la cabina.
               </p>
             </section>
 
