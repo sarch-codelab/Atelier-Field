@@ -15,6 +15,16 @@ const SESSION_KEY = 'atelier.account.v1';
 const API_KEY = 'atelier.api.v1';
 
 /**
+ * Servicio público de Atelier (el mismo relay que trae el Studio embebido).
+ *
+ * Sin esto el sitio publicado dependía de `VITE_ATELIER_API` y, si la variable
+ * no estaba cargada al compilar, cualquier acceso terminaba en «Falta la
+ * dirección del servicio» sin haber hablado con nadie. `VITE_ATELIER_API` y la
+ * dirección guardada (por ejemplo la de un QR) siguen teniendo prioridad.
+ */
+const DEFAULT_API_URL = 'https://atelier-relay.onrender.com';
+
+/**
  * Normaliza la dirección del servicio. La contraseña viaja en el cuerpo: una
  * conexión remota sin TLS queda descartada (solo se tolera loopback en dev).
  */
@@ -31,7 +41,7 @@ export function cleanApiUrl(value) {
 export function apiBase() {
   const fromEnv = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_ATELIER_API : '';
   const stored = readRaw(API_KEY) || '';
-  return cleanApiUrl(fromEnv || stored || '');
+  return cleanApiUrl(fromEnv || stored || DEFAULT_API_URL);
 }
 
 function readRaw(key) {
@@ -230,10 +240,14 @@ export async function studioFromRelay({ token, apiUrl, relayUrl } = {}) {
   }
   const data = await response.json().catch(() => null);
   if (!response.ok || !data || data.ok === false) {
+    // El relay contesta esto cuando no tiene emisor de cuentas configurado:
+    // no es un problema del teléfono y conviene decirlo con nombre y apellido.
+    const accountsOff = response.status === 404 && /cuentas no configuradas/i.test(String(data?.error || ''));
     return {
       ok: false,
-      error:
-        response.status === 401
+      error: accountsOff
+        ? 'El servicio de Atelier todavía no tiene activada la conexión por cuenta de InfiniHon.'
+        : response.status === 401
           ? 'Tu sesión venció. Volvé a entrar con tu cuenta de InfiniHon.'
           : data?.error || `El servicio respondió ${response.status}.`,
     };
