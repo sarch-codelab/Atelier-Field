@@ -129,7 +129,7 @@ La dirección del servicio se configura con `VITE_ATELIER_API` al compilar (o qu
 
 ## Panel del estudio
 
-`/dashboard` muestra el estado real del estudio con la cuenta iniciada: si el Studio está en línea, la sala, cuántos teléfonos están vinculados y la señal `wss://`. Todo sale de `GET /api/studio` (la misma consulta que usa Field), se refresca cada 25 segundos y al volver a la pestaña. Sin sesión, la página invita a entrar; si el servicio no responde, lo dice en vez de mostrar datos de ejemplo.
+`/dashboard` muestra el estado real del estudio con la cuenta iniciada: si el Studio está en línea, la sala, cuántos teléfonos están vinculados y la señal `wss://`. Todo sale de `GET /studios` del relay (la misma consulta que usa Field), se refresca cada 25 segundos y al volver a la pestaña. Sin sesión, la página invita a entrar; si el servicio no responde, lo dice en vez de mostrar datos de ejemplo.
 
 ## Salir al público (buscadores)
 
