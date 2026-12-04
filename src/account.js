@@ -6,13 +6,11 @@
  * devuelve la sala privada del estudio y la URL `wss://` a la que hay que
  * entrar, así no hace falta escribir códigos ni direcciones en campo.
  *
- * La sesión de InfiniHon vive en su propio módulo (`infinihon.js`). Acá solo
- * queda la dirección del servicio y, de versiones anteriores, la sesión por
- * correo que ya no se puede crear: se lee para no expulsar a quien todavía la
- * tenga. Field nunca pide ni guarda contraseñas.
+ * La sesión de InfiniHon vive en su propio módulo (`infinihon.js`). Acá queda
+ * la dirección del servicio y la forma que consumen las pantallas. Field nunca
+ * pide ni guarda contraseñas.
  */
 
-const SESSION_KEY = 'atelier.account.v1';
 const API_KEY = 'atelier.api.v1';
 
 /**
@@ -26,8 +24,8 @@ const API_KEY = 'atelier.api.v1';
 const DEFAULT_API_URL = 'https://atelier-relay.onrender.com';
 
 /**
- * Normaliza la dirección del servicio. La contraseña viaja en el cuerpo: una
- * conexión remota sin TLS queda descartada (solo se tolera loopback en dev).
+ * Normaliza la dirección del servicio. Una conexión remota sin TLS queda
+ * descartada (solo se tolera loopback en dev).
  */
 export function cleanApiUrl(value) {
   const clean = String(value || '')
@@ -54,114 +52,21 @@ function readRaw(key) {
 }
 
 /**
- * Sesión guardada por versiones anteriores de Field (acceso por correo que ya
- * no existe): `{ token, account:{id,email,name}, apiUrl }` o null. Solo se lee
- * para no expulsar a quien todavía la tenga; ya no hay forma de crear una.
+ * Sesión que usan las pantallas, armada a partir de la cuenta de InfiniHon:
+ * `{ token, account:{id,email,name}, apiUrl }` o null. La sala la resuelve el
+ * relay con el token, así que la dirección sale del build o de la última usada.
  */
-export function readAccount() {
-  try {
-    const raw = readRaw(SESSION_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed.token !== 'string' || !parsed.account?.id) return null;
-    return {
-      token: parsed.token,
-      account: {
-        id: String(parsed.account.id),
-        email: String(parsed.account.email || ''),
-        name: String(parsed.account.name || ''),
-      },
-      apiUrl: String(parsed.apiUrl || apiBase()),
-    };
-  } catch {
-    return null;
-  }
-}
-
-export function clearAccount() {
-  try {
-    localStorage.removeItem(SESSION_KEY);
-  } catch {
-    /* nada que borrar */
-  }
-}
-
-async function request(pathname, { method = 'POST', body, token, apiUrl } = {}) {
-  const base = cleanApiUrl(apiUrl) || apiBase();
-  if (!base) {
-    return {
-      ok: false,
-      error: 'Falta la dirección del servicio de Atelier o no usa HTTPS (https://…).',
-    };
-  }
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
-  let response;
-  try {
-    response = await fetch(`${base}${pathname}`, {
-      method,
-      headers: {
-        ...(body ? { 'content-type': 'application/json' } : {}),
-        ...(token ? { authorization: `Bearer ${token}` } : {}),
-      },
-      body: body ? JSON.stringify(body) : undefined,
-      signal: controller.signal,
-    });
-  } catch (error) {
-    const aborted = error?.name === 'AbortError';
-    return {
-      ok: false,
-      error: aborted
-        ? 'El servicio de Atelier no respondió a tiempo.'
-        : 'No se pudo conectar con el servicio de Atelier. Revisá la dirección y tu red.',
-    };
-  } finally {
-    clearTimeout(timer);
-  }
-  let data = null;
-  try {
-    data = await response.json();
-  } catch {
-    /* respuesta sin JSON */
-  }
-  if (!response.ok || !data || data.ok === false) {
-    return { ok: false, error: data?.error || `El servicio respondió ${response.status}.` };
-  }
-  return { ok: true, data };
-}
-
-/**
- * Pregunta al servicio si el Studio de esta cuenta está conectado y dónde
- * entrar. `online: false` no es un error: la PC está apagada o sin cuenta.
- */
-export async function studioInfo(session = readAccount()) {
-  if (!session?.token) return { ok: false, error: 'Iniciá sesión con tu cuenta de Atelier.' };
-  const result = await request('/api/studio', {
-    method: 'GET',
-    token: session.token,
-    apiUrl: session.apiUrl,
-  });
-  if (!result.ok) return result;
+export function sessionFromInfiniHon(oidc) {
+  if (!oidc?.accessToken || !oidc.profile?.id) return null;
   return {
-    ok: true,
-    online: result.data.online === true,
-    ws: String(result.data.ws || ''),
-    room: String(result.data.room || ''),
-    phones: Number(result.data.phones) || 0,
-    account: result.data.account || session.account,
+    token: oidc.accessToken,
+    account: {
+      id: String(oidc.profile.id),
+      email: String(oidc.profile.email || ''),
+      name: String(oidc.profile.name || ''),
+    },
+    apiUrl: apiBase(),
   };
-}
-
-/** Guarda la dirección del servicio para no volver a escribirla. */
-export function saveApiUrl(value) {
-  const clean = cleanApiUrl(value);
-  if (!clean) return false;
-  try {
-    localStorage.setItem(API_KEY, clean);
-  } catch {
-    /* sin persistencia: se usa la del entorno */
-  }
-  return true;
 }
 
 /**

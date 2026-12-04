@@ -16,8 +16,8 @@
  *  - el teléfono nunca crea ofertas.
  */
 
-import { clearAccount, readAccount } from './account.js';
-import { readInfiniHonSession } from './infinihon.js';
+
+import { clearInfiniHonSession, readInfiniHonSession } from './infinihon.js';
 
 const PROTOCOL_VERSION = 1;
 const MAX_MESSAGE_BYTES = 256 * 1024;
@@ -232,17 +232,14 @@ export function createAtelierLink(options = {}) {
   /**
    * Sesión de cuenta guardada en el teléfono, si hay.
    *
-   * Manda la de InfiniHon: es la misma cuenta que abre Studio y la que el relay
-   * puede validar en el servidor. El acceso viejo por correo y contraseña queda
-   * como respaldo para instalaciones que todavía lo usan.
+   * Es la de InfiniHon: la misma cuenta que abre Studio y la que el relay
+   * puede validar en el servidor. Es la única que existe en Field.
    */
   const storedAccountJoin = () => {
     const oidc = readInfiniHonSession();
-    if (oidc?.accessToken && oidc.profile?.id) {
-      return { token: oidc.accessToken, accountId: oidc.profile.id };
-    }
-    const stored = readAccount();
-    return stored ? { token: stored.token, accountId: stored.account.id } : null;
+    return oidc?.accessToken && oidc.profile?.id
+      ? { token: oidc.accessToken, accountId: oidc.profile.id }
+      : null;
   };
   let pendingRestart = false;
   let generation = 0;
@@ -594,7 +591,7 @@ export function createAtelierLink(options = {}) {
           // El servicio rechazó la cuenta (token revocado o vencido): se borra
           // la sesión local para que no reintente con una credencial muerta.
           if (Number(message.code) === 401) {
-            clearAccount();
+            clearInfiniHonSession();
             accountJoin = null;
           }
           closePeer();

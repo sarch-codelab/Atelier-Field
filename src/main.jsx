@@ -14,7 +14,7 @@ import AuthCallback from './AuthCallback.jsx';
 import NotFound from './NotFound.jsx';
 import FieldTour, { rememberTour, shouldShowTour } from './FieldTour.jsx';
 import AccountConnect from './AccountConnect.jsx';
-import { clearAccount, isSecureSignal, readAccount, studioFromRelay, studioInfo } from './account.js';
+import { isSecureSignal, studioFromRelay } from './account.js';
 import { applySeo } from './seo.js';
 import { clearInfiniHonSession, readInfiniHonSession } from './infinihon.js';
 import { createRemoteControl } from './remote.js';
@@ -45,20 +45,18 @@ function App(){
  const [manualCode,setManualCode]=useState('');
  const [manualWs,setManualWs]=useState('');
  const [pairingError,setPairingError]=useState('');
- const [account,setAccount]=useState(()=>readAccount());
- // Cuenta de InfiniHon: la misma que abre Studio. Con ella el relay encuentra
- // la PC sin QR ni código.
- const [oidcAccount]=useState(()=>readInfiniHonSession());
+ // Cuenta de InfiniHon: la única que existe. Con ella el relay encuentra la PC
+ // sin QR ni código.
+ const [oidcAccount,setOidcAccount]=useState(()=>readInfiniHonSession());
  // Control remoto del estudio por cuenta: grabar, escenas y tanda desde el
  // teléfono, sin estar delante de la PC.
  const [remote,setRemote]=useState({status:'desconectado',state:{}});
  const remoteCtl=useRef(null);
  const profile=oidcAccount?.profile||null;
- const accountEmail=profile?.email||account?.account?.email||'';
- const accountName=profile?.name||account?.account?.name||'';
- // Cerrar sesión borra la cuenta de InfiniHon y cualquier sesión vieja que
- // haya quedado guardada, para no dejar una sesión colgada.
- const signOut=()=>{clearAccount();clearInfiniHonSession();setAccount(null)};
+ const accountEmail=profile?.email||'';
+ const accountName=profile?.name||'';
+ // Cerrar sesión borra la cuenta de InfiniHon y deja la pantalla sin sesión.
+ const signOut=()=>{clearInfiniHonSession();setOidcAccount(null)};
  const [accountBusy,setAccountBusy]=useState(false);
  const atelier=useRef(null);
  if(!atelier.current) atelier.current=createAtelierLink({log:(kind,text)=>console.log('[atelier]',kind,text)});
@@ -89,33 +87,26 @@ function App(){
  const zoomTo=value=>{const track=stream.current?.getVideoTracks()[0];if(!track||!zoomCaps)return;setZoom(value);zoomTarget.current=value;if(zoomRunning.current)return;zoomRunning.current=true;const generation=zoomGeneration.current;const step=zoomCaps.step||0.1;const animate=async()=>{try{let current=track.getSettings().zoom ?? zoomCaps.min;while(generation===zoomGeneration.current && track.readyState==='live' && zoomTarget.current!==null){const target=zoomTarget.current;const delta=target-current;if(Math.abs(delta)<step/2)break;const increment=Math.max(step,Math.floor((zoomCaps.max-zoomCaps.min)/25/step)*step);let next=current+Math.sign(delta)*Math.min(Math.abs(delta),increment);next=Math.min(zoomCaps.max,Math.max(zoomCaps.min,zoomCaps.min+Math.round((next-zoomCaps.min)/step)*step));if(Math.abs(next-current)<step/2)break;await track.applyConstraints({advanced:[{zoom:next}]});const actual=track.getSettings().zoom ?? next;if(Math.abs(actual-current)<step/2)throw new Error('zoom no disponible');current=actual;await new Promise(resolve=>setTimeout(resolve,50))}}catch{if(generation===zoomGeneration.current)setError('No se pudo cambiar el zoom en este dispositivo.')}finally{zoomRunning.current=false;if(generation!==zoomGeneration.current && zoomTarget.current!==null)zoomTo(zoomTarget.current)}};animate()};
  const toggleTorch=async()=>{const track=stream.current?.getVideoTracks()[0];if(!track||!torchAvailable)return;try{await track.applyConstraints({advanced:[{torch:!torchOn}]});setTorchOn(!torchOn)}catch{setError('No se pudo cambiar la linterna en este dispositivo.')}};
  const connectWithAccount=async()=>{
-  const oidcSession=oidcAccount||readInfiniHonSession();
-  const session=account||readAccount();
-  if(!oidcSession&&!session){setModal('connect');return}
+  if(!oidcAccount){setModal('connect');return}
   setAccountBusy(true);setError('');
   try{
    // Con cuenta de InfiniHon el relay resuelve la sala del Studio: no hay
-   // código ni QR que copiar. Field no pide correo ni contraseña; si aparece
-   // una sesión vieja guardada, se consulta con ella y listo.
-   const studio=oidcSession
-    ? await studioFromRelay({token:oidcSession.accessToken})
-    : await studioInfo(session);
+   // código ni QR que copiar.
+   const studio=await studioFromRelay({token:oidcAccount.accessToken});
    if(!studio.ok){setError(studio.error||'No se pudo consultar tu cuenta.');return}
    if(!studio.online){setError('Tu Atelier Studio no está conectado. Abrí Studio, iniciá sesión con la misma cuenta y volvé a intentar.');return}
    if(location.protocol==='https:'&&!isSecureSignal(studio.ws)){setError('El servicio de Atelier no usa WSS: este navegador bloqueará la conexión.');return}
-   const ok=oidcSession
-    ? atelier.current?.connectAccount({ws:studio.ws,token:oidcSession.accessToken,accountId:oidcSession.profile.id,label:studio.account?.email||oidcSession.profile.email})
-    : atelier.current?.connectAccount({ws:studio.ws,token:session.token,accountId:session.account.id,label:studio.account?.name||session.account.name||session.account.email});
+   const ok=atelier.current?.connectAccount({ws:studio.ws,token:oidcAccount.accessToken,accountId:oidcAccount.profile.id,label:studio.account?.email||oidcAccount.profile.email});
    if(!ok)setError('No se pudo iniciar la conexión por cuenta.');
    else setModal('');
   }finally{setAccountBusy(false)}
  };
- const connectPanel=<><div className="modal-icon"><Link2 size={22}/></div><div className="eyebrow">ATELIER STUDIO + FIELD</div><h2>Conecta tu estudio</h2><AccountConnect account={account} oidc={oidcAccount} busy={accountBusy} onLogin={setAccount} onConnect={connectWithAccount}/>{pairing?<><p>El QR de Atelier ya está cargado{pairing.label?` para «${pairing.label}»`:''}. Confirma para enviar tu cámara al estudio.</p><label>Servicio de Atelier</label><input value={pairing.ws} readOnly/><label>Código</label><input value={pairing.code.replace(/(.{4})/g,'$1-').replace(/-$/,'')} readOnly/><button className="modal-button" onClick={()=>{const ok=atelier.current?.connectWith(pairing);if(!ok)setPairingError('No se pudo iniciar la conexión.');else setModal('')}}>Conectar ahora</button><div className="modal-tip"><Wifi size={16}/> La vinculación es de un solo uso: si vence, pide otro código en Atelier.</div></>:<><p>Escanea el QR que muestra Atelier o escribe el código de 8 caracteres y la dirección del servicio.</p><label>Código de Atelier</label><input value={manualCode} onChange={e=>setManualCode(e.target.value)} placeholder="ABCD-EFGH" autoCapitalize="characters" autoCorrect="off" spellCheck={false}/><label>Servicio de señalización</label><input value={manualWs} onChange={e=>setManualWs(e.target.value)} placeholder="wss://senales.midominio.com/signal" autoCapitalize="none" autoCorrect="off" spellCheck={false}/><button className="modal-button" onClick={()=>{const ok=atelier.current?.pairWithCode(manualCode,manualWs);if(!ok)setPairingError('Revisa el código (8 caracteres) y la dirección wss://.');else setModal('')}}>Conectar con código</button><div className="modal-tip"><Wifi size={16}/> La dirección wss:// viene en el QR. Fuera de la red local también hace falta TURN.</div></>}{pairingError&&<div className="modal-tip error"><Info size={16}/> {pairingError}</div>}{link?.lastError&&<div className="modal-tip error"><Info size={16}/> {link.lastError.message}</div>}<button className="modal-button secondary" onClick={()=>setModal('')}>Cerrar</button></>;
+ const connectPanel=<><div className="modal-icon"><Link2 size={22}/></div><div className="eyebrow">ATELIER STUDIO + FIELD</div><h2>Conecta tu estudio</h2><AccountConnect oidc={oidcAccount} busy={accountBusy} onConnect={connectWithAccount}/>{pairing?<><p>El QR de Atelier ya está cargado{pairing.label?` para «${pairing.label}»`:''}. Confirma para enviar tu cámara al estudio.</p><label>Servicio de Atelier</label><input value={pairing.ws} readOnly/><label>Código</label><input value={pairing.code.replace(/(.{4})/g,'$1-').replace(/-$/,'')} readOnly/><button className="modal-button" onClick={()=>{const ok=atelier.current?.connectWith(pairing);if(!ok)setPairingError('No se pudo iniciar la conexión.');else setModal('')}}>Conectar ahora</button><div className="modal-tip"><Wifi size={16}/> La vinculación es de un solo uso: si vence, pide otro código en Atelier.</div></>:<><p>Escanea el QR que muestra Atelier o escribe el código de 8 caracteres y la dirección del servicio.</p><label>Código de Atelier</label><input value={manualCode} onChange={e=>setManualCode(e.target.value)} placeholder="ABCD-EFGH" autoCapitalize="characters" autoCorrect="off" spellCheck={false}/><label>Servicio de señalización</label><input value={manualWs} onChange={e=>setManualWs(e.target.value)} placeholder="wss://senales.midominio.com/signal" autoCapitalize="none" autoCorrect="off" spellCheck={false}/><button className="modal-button" onClick={()=>{const ok=atelier.current?.pairWithCode(manualCode,manualWs);if(!ok)setPairingError('Revisa el código (8 caracteres) y la dirección wss://.');else setModal('')}}>Conectar con código</button><div className="modal-tip"><Wifi size={16}/> La dirección wss:// viene en el QR. Fuera de la red local también hace falta TURN.</div></>}{pairingError&&<div className="modal-tip error"><Info size={16}/> {pairingError}</div>}{link?.lastError&&<div className="modal-tip error"><Info size={16}/> {link.lastError.message}</div>}<button className="modal-button secondary" onClick={()=>setModal('')}>Cerrar</button></>;
  // Abre el panel y, si hace falta, entra a la sala de control de la cuenta.
  const openRemote=async()=>{
   setModal('remote');
   if(remoteCtl.current) return;
-  const oidc=oidcAccount||readInfiniHonSession();
+  const oidc=oidcAccount;
   if(!oidc){setError('Iniciá sesión con tu cuenta para controlar el estudio.');return}
   setRemote({status:'conectando',state:{}});
   try{

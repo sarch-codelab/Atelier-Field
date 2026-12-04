@@ -16,7 +16,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import './dashboard.css';
-import { apiBase, clearAccount, isSecureSignal, readAccount, studioInfo } from './account.js';
+import { apiBase, isSecureSignal, sessionFromInfiniHon, studioFromRelay } from './account.js';
 import { clearInfiniHonSession, readInfiniHonSession, startInfiniHonLogin } from './infinihon.js';
 import useRedirectGuard from './useRedirectGuard.js';
 import { applySeo } from './seo.js';
@@ -24,7 +24,7 @@ import { applySeo } from './seo.js';
 /**
  * PANEL DEL ESTUDIO — consola de producto.
  *
- * Todo lo que se ve acá se mide: cada consulta a `GET /api/studio` deja una
+ * Todo lo que se ve acá se mide: cada consulta a `GET /studios` del relay deja una
  * muestra con hora, estado, teléfonos y latencia. El gráfico, la tabla de
  * registro y la disponibilidad salen de esas muestras reales de la sesión
  * abierta. Cuando no hay datos, el panel lo dice; no rellena con números de
@@ -135,8 +135,9 @@ function PhonesChart({ samples }) {
 }
 
 export default function Dashboard() {
-  const [session, setSession] = useState(() => readAccount());
   const [infinihonSession, setInfinihonSession] = useState(() => readInfiniHonSession());
+  // La cuenta es la de InfiniHon: de ahí sale la sesión que dibuja el panel.
+  const session = useMemo(() => sessionFromInfiniHon(infinihonSession), [infinihonSession]);
   const [infinihonBusy, setInfiniHonBusy] = useState(false);
   const [infinihonNotice, setInfiniHonNotice] = useState('');
   const infinihonPending = useRef(false);
@@ -172,7 +173,7 @@ export default function Dashboard() {
     inFlight.current = true;
     setPending(true);
     const startedAt = performance.now();
-    const result = await studioInfo(session);
+    const result = await studioFromRelay({ token: session.token, apiUrl: session.apiUrl });
     const latency = Math.round(performance.now() - startedAt);
     const sample = {
       at: Date.now(),
@@ -243,8 +244,8 @@ export default function Dashboard() {
 
   const failedChecks = checks.filter((check) => !check.ok).length;
   const signOut = () => {
-    clearAccount();
-    setSession(null);
+    clearInfiniHonSession();
+    setInfiniHonSession(null);
     setSamples([]);
   };
 
